@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 
-const chartHeights = [37, 61, 48, 80, 67, 97, 75, 110, 94, 123, 107, 138]
-
 function Arrow({ className = '' }) {
   return (
     <span className={`arrow ${className}`} aria-hidden="true">
@@ -185,80 +183,15 @@ export default function App() {
         </div>
 
         <article className="project project--meridian">
-          <div className="meridian">
-            <div className="dashboard" aria-hidden="true">
-              <div className="dashboard__toolbar">
-                <strong>meridian</strong>
-                <span>Workspace &nbsp;/&nbsp; Overview</span>
-                <span className="dashboard__arrow">↗</span>
-              </div>
-              <div className="dashboard__body">
-                <aside className="dashboard__side">
-                  <span className="is-active">Overview</span>
-                  <span>Projects</span>
-                  <span>Team</span>
-                  <span>Reports</span>
-                  <span>Settings</span>
-                </aside>
-                <div className="dashboard__main">
-                  <div className="dashboard__greeting">
-                    <strong>Business overview</strong>
-                    <span>This month ⌄</span>
-                  </div>
-                  <div className="metrics">
-                    <div>
-                      <span>Active projects</span>
-                      <strong>24</strong>
-                      <em>+4 this month</em>
-                    </div>
-                    <div>
-                      <span>On-time delivery</span>
-                      <strong>96%</strong>
-                      <em>↑ 8%</em>
-                    </div>
-                    <div>
-                      <span>Team capacity</span>
-                      <strong>84%</strong>
-                      <em>Healthy</em>
-                    </div>
-                  </div>
-                  <div className="chart-panel">
-                    <div className="chart-panel__title">
-                      <strong>Delivery performance</strong>
-                      <span>● Completed</span>
-                    </div>
-                    <div className="chart">
-                      {chartHeights.map((height, index) => (
-                        <div
-                          key={`${height}-${index}`}
-                          className={`chart__bar ${index >= 9 ? 'chart__bar--hot' : ''}`}
-                          style={{
-                            height: `${height}px`,
-                            animationDelay: `${0.04 * index}s`,
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <div className="chart__axis">
-                      <span>Week 01</span>
-                      <span>Week 02</span>
-                      <span>Week 03</span>
-                      <span>Week 04</span>
-                    </div>
-                  </div>
-                  <div className="status-row">
-                    <span>Website migration</span>
-                    <span className="status-row__state">In progress</span>
-                    <span>68%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <img
+            className="meridian__shot"
+            src="/assets/meridian-dashboard.png"
+            alt="Mo-Shakers savings platform dashboard"
+          />
           <div className="project__caption">
             <div>
-              <h4>Meridian</h4>
-              <p className="meta">OPERATIONS PLATFORM</p>
+              <h4>Mo-Shakers</h4>
+              <p className="meta">SAVINGS PLATFORM</p>
             </div>
             <span className="project__index">01 &nbsp;↗</span>
           </div>

@@ -377,170 +377,11 @@
   color: var(--muted);
 }
 
-.meridian {
-  background: var(--navy-panel);
-  padding: 3rem;
-}
-
-.dashboard {
-  background: #f8fafc;
+.meridian__shot {
+  display: block;
+  width: 100%;
+  height: auto;
   border-radius: 10px;
-  overflow: hidden;
-  color: #171a1a;
-}
-
-.dashboard__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  background: var(--white);
-  font-size: 0.625rem;
-  color: var(--slate-ui);
-}
-
-.dashboard__toolbar strong {
-  font-size: 1rem;
-  color: #171a1a;
-}
-
-.dashboard__arrow {
-  color: var(--chart-hot);
-  font-size: 1.125rem;
-}
-
-.dashboard__body {
-  display: grid;
-  grid-template-columns: 8.125rem minmax(0, 1fr);
-}
-
-.dashboard__side {
-  display: flex;
-  flex-direction: column;
-  gap: 1.3125rem;
-  padding: 1.375rem 1rem;
-  background: var(--white);
-  font-size: 0.625rem;
-  color: var(--slate-ui);
-}
-
-.dashboard__side .is-active {
-  color: var(--chart-hot);
-  font-weight: 600;
-}
-
-.dashboard__main {
-  display: flex;
-  flex-direction: column;
-  gap: 1.125rem;
-  padding: 1.375rem;
-}
-
-.dashboard__greeting {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.dashboard__greeting strong {
-  font-size: 1.125rem;
-}
-
-.dashboard__greeting span {
-  font-size: 0.5625rem;
-  color: var(--slate-ui);
-}
-
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.625rem;
-}
-
-.metrics > div {
-  background: var(--white);
-  padding: 0.8125rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4375rem;
-}
-
-.metrics span {
-  font-size: 0.5625rem;
-  color: var(--slate-ui);
-}
-
-.metrics strong {
-  font-size: 1.5625rem;
-}
-
-.metrics em {
-  font-style: normal;
-  font-size: 0.5rem;
-  font-weight: 500;
-  color: var(--green-ui);
-}
-
-.chart-panel {
-  background: var(--white);
-  padding: 1rem;
-}
-
-.chart-panel__title {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-  font-size: 0.6875rem;
-}
-
-.chart-panel__title span {
-  color: var(--chart-hot);
-  font-size: 0.5rem;
-}
-
-.chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-  min-height: 138px;
-}
-
-.chart__bar {
-  flex: 1;
-  background: var(--chart-soft);
-  border-radius: 3px 3px 0 0;
-  transform-origin: bottom;
-  animation: bar-grow 700ms ease both;
-}
-
-.chart__bar--hot {
-  background: var(--chart-hot);
-}
-
-.chart__axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.75rem;
-  font-size: 0.5rem;
-  color: var(--slate-ui);
-}
-
-.status-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  background: var(--white);
-  padding: 0.75rem;
-  font-size: 0.625rem;
-  font-weight: 500;
-}
-
-.status-row__state {
-  color: var(--chart-hot);
-  font-weight: 400;
 }
 
 .project__caption {
@@ -902,15 +743,6 @@
     max-width: 420px;
   }
 
-  .dashboard__body {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard__side {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
   .footer__top,
   .project__caption {
     flex-direction: column;
@@ -1169,130 +1001,12 @@
     height: 6rem;
   }
 
-  /* Square Meridian mock: lock the frame, keep a compact desktop-like UI inside. */
-  .project--meridian .meridian {
-    aspect-ratio: 1 / 1;
-    padding: 0.85rem;
-    overflow: hidden;
-    display: grid;
-  }
-
-  .project--meridian .dashboard {
+  .project--meridian .meridian__shot {
     width: 100%;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .project--meridian .dashboard__toolbar {
-    flex-shrink: 0;
-    padding: 0.55rem 0.75rem;
-  }
-
-  .project--meridian .dashboard__toolbar span:nth-child(2) {
-    display: none;
-  }
-
-  .project--meridian .dashboard__body {
-    flex: 1;
-    min-height: 0;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-  }
-
-  .project--meridian .dashboard__side {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 0.55rem;
-    padding: 0.6rem 0.45rem;
-    font-size: 0.5rem;
-    overflow: hidden;
-  }
-
-  .project--meridian .dashboard__main {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    padding: 0.55rem;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .project--meridian .dashboard__greeting {
-    flex-shrink: 0;
-  }
-
-  .project--meridian .dashboard__greeting strong {
-    font-size: 0.8rem;
-  }
-
-  .project--meridian .metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.35rem;
-    flex-shrink: 0;
-  }
-
-  .project--meridian .metrics > div {
-    padding: 0.4rem;
-    gap: 0.15rem;
-  }
-
-  .project--meridian .metrics span {
-    font-size: 0.42rem;
-  }
-
-  .project--meridian .metrics strong {
-    font-size: 0.9rem;
-  }
-
-  .project--meridian .metrics em {
-    font-size: 0.38rem;
-  }
-
-  .project--meridian .chart-panel {
-    padding: 0.45rem;
-    min-height: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .project--meridian .chart-panel__title {
-    margin-bottom: 0.3rem;
-    font-size: 0.5rem;
-    flex-shrink: 0;
-  }
-
-  .project--meridian .chart {
-    gap: 0.25rem;
-    min-height: 0;
-    flex: 1;
     height: auto;
+    border-radius: 8px;
   }
 
-  .project--meridian .chart__bar {
-    max-height: 100%;
-  }
-
-  .project--meridian .chart__axis {
-    margin-top: 0.25rem;
-    font-size: 0.38rem;
-    flex-shrink: 0;
-  }
-
-  .project--meridian .status-row {
-    padding: 0.4rem 0.5rem;
-    font-size: 0.48rem;
-    gap: 0.35rem;
-    flex-shrink: 0;
-  }
-
-  .dashboard__toolbar,
-  .dashboard__main,
-  .status-row,
   .mini-app__header,
   .balance__row,
   .txn,
@@ -1374,19 +1088,5 @@
 
   .hero__copy h1 {
     font-size: 2.35rem;
-  }
-
-  .project--meridian .dashboard__body {
-    grid-template-columns: 4.25rem minmax(0, 1fr);
-  }
-
-  .project--meridian .dashboard__side {
-    display: flex;
-    padding: 0.65rem 0.4rem;
-    gap: 0.55rem;
-  }
-
-  .project--meridian .chart {
-    height: 3.75rem;
   }
 }
