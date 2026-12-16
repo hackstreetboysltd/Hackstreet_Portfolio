@@ -179,7 +179,7 @@ export default function App() {
             <p className="label label--gold">02 / SELECTED CONCEPTS</p>
             <h2>Selected concepts.</h2>
           </div>
-          <p className="section-aside">Illustrative concepts, not client work.</p>
+          <p className="section-aside">Illustrative concepts and client work</p>
         </div>
 
         <article className="project project--meridian">
