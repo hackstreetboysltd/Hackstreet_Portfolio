@@ -32,9 +32,18 @@
   --white: #ffffff;
   --space: clamp(1.25rem, 4vw, 4rem);
   --max: 1440px;
-  --font: "Inter", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Syne", system-ui, sans-serif;
+  --font: var(--font-sans);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius-pill: 999px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
 }
 
 *,

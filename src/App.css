@@ -36,6 +36,7 @@
 }
 
 .wordmark__mark {
+  font-family: var(--font-display);
   color: var(--gold);
   font-size: 2.25rem;
   font-weight: 700;
