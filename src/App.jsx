@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import RollingReviews from './components/RollingReviews'
 
 function Arrow({ className = '' }) {
   return (
@@ -8,35 +9,11 @@ function Arrow({ className = '' }) {
   )
 }
 
-function HeroVisual() {
+function ScrollArrow({ className = '' }) {
   return (
-    <div className="hero-visual" aria-hidden="true">
-      <img className="hero-visual__connectors" src="/assets/connectors.svg" alt="" />
-      <img
-        className="hero-visual__browser"
-        src="/assets/hero-browser.svg"
-        alt=""
-        width="281"
-        height="204"
-      />
-      <img
-        className="hero-visual__mobile"
-        src="/assets/hero-mobile.svg"
-        alt=""
-        width="82"
-        height="148"
-      />
-      <img
-        className="hero-visual__database"
-        src="/assets/hero-database.svg"
-        alt=""
-        width="84"
-        height="62"
-      />
-      <img className="hero-visual__node hero-visual__node--1" src="/assets/node1.svg" alt="" />
-      <img className="hero-visual__node hero-visual__node--2" src="/assets/node2.svg" alt="" />
-      <img className="hero-visual__node hero-visual__node--3" src="/assets/node3.svg" alt="" />
-    </div>
+    <span className={`scroll-arrow ${className}`} aria-hidden="true">
+      ↓
+    </span>
   )
 }
 
@@ -52,82 +29,123 @@ export default function App() {
 
   return (
     <div className={`page ${menuOpen ? 'page--menu-open' : ''}`}>
-      <header className="nav">
-        <a className="wordmark" href="#top" id="top" onClick={closeMenu}>
-          <span className="wordmark__mark">h/b</span>
-          <span className="wordmark__text">
-            <span>HACKSTREET BOYS</span>
-            <span>LIMITED</span>
-          </span>
-        </a>
-        <nav className="nav__links" aria-label="Primary">
-          <a href="#expertise">Expertise</a>
-          <a href="#work">Selected work</a>
-          <a href="#about">About us</a>
-        </nav>
-        <a className="btn btn--outline nav__talk" href="#contact">
-          Let’s talk
-          <Arrow />
-        </a>
-        <button
-          type="button"
-          className="nav__menu-btn"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMenuOpen((open) => !open)}
+      <section className="landing" id="top">
+        <svg
+          className="landing__waves landing__waves--tl"
+          viewBox="0 0 520 400"
+          preserveAspectRatio="xMinYMin meet"
+          aria-hidden="true"
+          focusable="false"
         >
-          <span className={menuOpen ? 'is-open' : undefined} />
-        </button>
-      </header>
-
-      <div
-        id="mobile-menu"
-        className={`mobile-menu ${menuOpen ? 'is-open' : ''}`}
-        aria-hidden={!menuOpen}
-      >
-        <nav className="mobile-menu__nav" aria-label="Mobile">
-          <a href="#expertise" onClick={closeMenu}>
-            Expertise
+          <g fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round">
+            <path d="M-40 225 C30 245 70 255 110 235 C155 210 175 165 210 140 C255 105 295 95 350 55 C395 25 440 -10 500 -40" />
+            <path d="M-40 262 C40 282 90 290 135 268 C185 240 210 190 250 160 C300 120 345 110 405 65 C455 30 505 -10 575 -40" />
+            <path d="M-40 298 C50 318 110 325 160 300 C215 270 245 215 290 180 C345 135 395 125 460 75 C515 35 570 -10 650 -40" />
+          </g>
+        </svg>
+        <svg
+          className="landing__waves landing__waves--br"
+          viewBox="0 0 520 400"
+          preserveAspectRatio="xMinYMin meet"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <g fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round">
+            <path d="M-40 225 C30 245 70 255 110 235 C155 210 175 165 210 140 C255 105 295 95 350 55 C395 25 440 -10 500 -40" />
+            <path d="M-40 262 C40 282 90 290 135 268 C185 240 210 190 250 160 C300 120 345 110 405 65 C455 30 505 -10 575 -40" />
+            <path d="M-40 298 C50 318 110 325 160 300 C215 270 245 215 290 180 C345 135 395 125 460 75 C515 35 570 -10 650 -40" />
+          </g>
+        </svg>
+        <header className="nav">
+          <a className="wordmark" href="#top" onClick={closeMenu}>
+            <span className="wordmark__mark">h/b</span>
+            <span className="wordmark__text">
+              <span>HACKSTREET</span>
+              <span>BOYS LIMITED</span>
+            </span>
           </a>
-          <a href="#work" onClick={closeMenu}>
-            Selected work
-          </a>
-          <a href="#about" onClick={closeMenu}>
-            About us
-          </a>
-          <a className="btn btn--gold mobile-menu__cta" href="#contact" onClick={closeMenu}>
+          <nav className="nav__links" aria-label="Primary">
+            <a href="#expertise">Expertise</a>
+            <a href="#work">Work</a>
+            <a href="#reviews">Reviews</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <a className="btn btn--outline nav__talk" href="#contact">
             Let’s talk
             <Arrow />
           </a>
-        </nav>
-      </div>
+          <button
+            type="button"
+            className="nav__menu-btn"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className={menuOpen ? 'is-open' : undefined} />
+          </button>
+        </header>
 
-      <section className="hero">
-        <p className="eyebrow animate-rise">
-          <span className="dot" aria-hidden="true">
-            ●
-          </span>
-          INDEPENDENT SOFTWARE STUDIO
-        </p>
-        <div className="hero__columns">
-          <div className="hero__copy animate-rise delay-1">
-            <h1>
-              Good ideas.
-              <br />
-              Great software.
-            </h1>
-            <p className="hero__lede">
-              Software, products and cloud.
-              <br />
-              Built around you.
-            </p>
-            <a className="btn btn--gold" href="#work">
-              Explore our work
+        <div
+          id="mobile-menu"
+          className={`mobile-menu ${menuOpen ? 'is-open' : ''}`}
+          aria-hidden={!menuOpen}
+        >
+          <nav className="mobile-menu__nav" aria-label="Mobile">
+            <a href="#expertise" onClick={closeMenu}>
+              Expertise
+            </a>
+            <a href="#work" onClick={closeMenu}>
+              Work
+            </a>
+            <a href="#reviews" onClick={closeMenu}>
+              Reviews
+            </a>
+            <a href="#about" onClick={closeMenu}>
+              About
+            </a>
+            <a className="btn btn--gold mobile-menu__cta" href="#contact" onClick={closeMenu}>
+              Let’s talk
               <Arrow />
             </a>
+          </nav>
+        </div>
+
+        <div className="hero">
+          <div className="hero__center animate-rise">
+            <h1 className="hero__brand">
+              <span>Hackstreet</span>
+              <span>Limited</span>
+            </h1>
+            <p className="hero__tagline" aria-label="Design. Develop. Deliver.">
+              <span className="hero__tagline-row">Design.Develop.</span>
+              <span className="hero__tagline-row">Deliver.</span>
+            </p>
+            <p className="hero__lede">
+              Future-ready software, products, and cloud — custom-built to elevate your brand,
+              drive growth, and adapt as you scale.
+            </p>
+            <a className="hero__cta" href="#work">
+              <span className="hero__cta-icon hero__cta-icon--start" aria-hidden="true">
+                <span className="hero__cta-arrow">→</span>
+              </span>
+              <span className="hero__cta-label">Explore our work</span>
+              <span className="hero__cta-icon hero__cta-icon--end" aria-hidden="true">
+                <span className="hero__cta-arrow">→</span>
+              </span>
+            </a>
           </div>
-          <HeroVisual />
+
+          <div className="hero__rail">
+            <a className="hero__rail-link" href="#work">
+              See portfolio
+            </a>
+            <a className="hero__rail-link hero__rail-link--scroll" href="#expertise">
+              Scroll down
+              <ScrollArrow />
+            </a>
+          </div>
         </div>
       </section>
 
@@ -281,10 +299,52 @@ export default function App() {
         </div>
       </section>
 
+      <section className="reviews" id="reviews">
+        <div className="section-heading reviews__heading">
+          <div>
+            <p className="label label--gold">03 / REVIEWS</p>
+            <h2>What partners say.</h2>
+          </div>
+          <p className="section-aside">Rolling notes from clients we’ve shipped with</p>
+        </div>
+        <RollingReviews />
+        <ul className="reviews__sr-only">
+          <li>
+            Amara Okonkwo, COO at Meridian Savings — Hackstreet rebuilt our platform in weeks —
+            clean, fast, and ready to scale.
+          </li>
+          <li>
+            Jordan Ellis, Founder at Flowpay — They treat product and engineering as one craft.
+          </li>
+          <li>
+            Priya Raman, CTO at Relay — From first workshop to production cloud, the team stayed
+            sharp and accountable.
+          </li>
+          <li>
+            Marcus Chen, Head of Product at Northline — Rare partner who understands brand, UX, and
+            infrastructure.
+          </li>
+          <li>
+            Sofia Martins, VP Digital at Atlas Retail — Delivery was calm under pressure.
+          </li>
+          <li>
+            David Njoroge, Managing Partner at Mo-Shakers — The dashboard work alone paid for itself.
+          </li>
+          <li>
+            Elena Vogt, Engineering Lead at Cobalt — Thoughtful process, senior taste, and maintainable
+            code.
+          </li>
+          <li>
+            James Adeyemi, CEO at Harbor &amp; Co. — They elevated our brand without slowing the
+            business.
+          </li>
+        </ul>
+      </section>
+
       <section className="about" id="about">
         <div className="about__columns">
           <div>
-            <p className="label label--gold">03 / ABOUT</p>
+            <p className="label label--gold">04 / ABOUT</p>
             <h2>
               Small team.
               <br />
@@ -300,7 +360,7 @@ export default function App() {
       </section>
 
       <section className="contact" id="contact">
-        <p className="label label--contact">04 / CONTACT</p>
+        <p className="label label--contact">05 / CONTACT</p>
         <div className="contact__row">
           <h2>
             Let’s build
@@ -320,6 +380,7 @@ export default function App() {
           <nav className="footer__links" aria-label="Footer">
             <a href="#expertise">Expertise</a>
             <a href="#work">Selected work</a>
+            <a href="#reviews">Reviews</a>
             <a href="#about">About us</a>
             <a href="#top">Back to top ↑</a>
           </nav>
