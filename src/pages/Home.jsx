@@ -4,27 +4,38 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Waves from '../components/Waves'
 import PhotoStage from '../components/PhotoStage'
-import { featuredSuites, suites } from '../data/suites'
-import { getLenis, prefersReducedMotion } from '../lib/motion'
+import { homeSectors, sectors } from '../data/suites'
+import { prefersReducedMotion } from '../lib/motion'
 import useNearestChapter from '../lib/useNearestChapter'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const HERO_SCALE_FROM = 1.05
 const HERO_SCALE_TO = 1.28
+const CHANNEL_SCALE_TO = 1.42
+const GALLERY_SCALE_TO = 1.52
+const CLOSE_SCALE_TO = 1.62
+const SECTOR_STAGE_START = 4
+const CLOSE_STAGE = SECTOR_STAGE_START + sectors.length
+
+function applyPhotoScale(from, to, progress) {
+  const next = from + progress * (to - from)
+  document.documentElement.style.setProperty('--hero-scale', String(next))
+  return next
+}
 
 const frames = [
   {
     kicker: 'Software exists',
     title: 'Working systems are already being built.',
     copy: 'SACCOs, clinics, markets, classrooms, and crews already have software that can run the work.',
-    image: { src: '/images/home-software.jpg', alt: 'A developer writing code at a laptop' },
+    image: { src: '/images/home-software.jpg', alt: 'A laptop, notebook, and pen on a wooden desk' },
   },
   {
     kicker: 'People need it',
     title: 'The people who need that software still miss it.',
     copy: 'Budget, reach, and hassle keep useful systems away from the people they were made for.',
-    image: { src: '/images/home-people.jpg', alt: 'A crowded Nairobi market street' },
+    image: { src: '/images/home-people.jpg', alt: 'Open market stalls with clothes and bags' },
   },
   {
     kicker: 'The channel',
@@ -34,10 +45,13 @@ const frames = [
   },
 ]
 
+const catalogSectors = homeSectors()
+
 const stageImages = [
   { src: '/images/home-hero.jpg', alt: 'Nairobi skyline from Uhuru Park at sunset' },
   ...frames.map((frame) => frame.image),
-  { src: '/images/home-close.jpg', alt: 'A team working together at office desks' },
+  ...catalogSectors.map((item) => item.cover),
+  { src: '/images/home-close.jpg', alt: 'An empty office desk with laptops and monitors' },
 ]
 
 function enterChannel(reduceMotion) {
@@ -107,13 +121,11 @@ export default function Home() {
   const heroRef = useRef(null)
   const storyRef = useRef(null)
   const pinRef = useRef(null)
-  const galleryRef = useRef(null)
-  const trackRef = useRef(null)
-  const marqueeRef = useRef(null)
   const [shift, setShift] = useState({ x: 0, y: 0 })
   const [progress, setProgress] = useState(0)
   const [stageIndex, setStageIndex] = useState(0)
   const [heroScale, setHeroScale] = useState(HERO_SCALE_FROM)
+  const [sectorFocus, setSectorFocus] = useState(null)
   const reduceMotion = useMemo(() => prefersReducedMotion(), [])
   const reducedChapter = useNearestChapter(reduceMotion ? '[data-home-step]' : '')
 
@@ -183,9 +195,8 @@ export default function Home() {
         end: 'bottom top',
         scrub: 0.4,
         onUpdate: (self) => {
-          const next = HERO_SCALE_FROM + self.progress * (HERO_SCALE_TO - HERO_SCALE_FROM)
+          const next = applyPhotoScale(HERO_SCALE_FROM, HERO_SCALE_TO, self.progress)
           setHeroScale(next)
-          document.documentElement.style.setProperty('--hero-scale', String(next))
           document.documentElement.style.setProperty('--hero-dim', String(self.progress * 0.38))
         },
       })
@@ -208,6 +219,7 @@ export default function Home() {
           setProgress(self.progress)
           const next = Math.min(frames.length - 1, Math.floor(self.progress * frames.length))
           setStageIndex(next + 1)
+          setHeroScale(applyPhotoScale(HERO_SCALE_TO, CHANNEL_SCALE_TO, self.progress))
         },
       })
 
@@ -218,16 +230,41 @@ export default function Home() {
         onToggle: (self) => self.isActive && setStageIndex(0),
       })
       ScrollTrigger.create({
-        trigger: '.suite-gallery',
+        trigger: '.sector-shelf',
         start: 'top center',
         end: 'bottom center',
-        onToggle: (self) => self.isActive && setStageIndex(3),
+        onToggle: (self) => self.isActive && setStageIndex(SECTOR_STAGE_START),
       })
       ScrollTrigger.create({
         trigger: '.close-band',
         start: 'top center',
-        onEnter: () => setStageIndex(4),
-        onEnterBack: () => setStageIndex(4),
+        onEnter: () => setStageIndex(CLOSE_STAGE),
+        onEnterBack: () => setStageIndex(CLOSE_STAGE),
+      })
+
+      ScrollTrigger.create({
+        trigger: '.sector-shelf',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: 0.4,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          setHeroScale(applyPhotoScale(CHANNEL_SCALE_TO, GALLERY_SCALE_TO, self.progress))
+        },
+      })
+
+      ScrollTrigger.create({
+        trigger: '.close-band',
+        start: 'top bottom',
+        end: () => ScrollTrigger.maxScroll(window),
+        scrub: 0.4,
+        invalidateOnRefresh: true,
+        onEnter: () => {
+          setHeroScale(applyPhotoScale(GALLERY_SCALE_TO, CLOSE_SCALE_TO, 0))
+        },
+        onUpdate: (self) => {
+          setHeroScale(applyPhotoScale(GALLERY_SCALE_TO, CLOSE_SCALE_TO, self.progress))
+        },
       })
     })
 
@@ -238,62 +275,26 @@ export default function Home() {
     }
   }, [reduceMotion])
 
-  useLayoutEffect(() => {
-    if (reduceMotion) return undefined
-    const gallery = galleryRef.current
-    const track = trackRef.current
-    if (!gallery || !track) return undefined
-
-    const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 80)
-    const tween = gsap.to(track, {
-      x: () => -distance(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: gallery,
-        start: 'top 72px',
-        end: () => `+=${distance()}`,
-        pin: true,
-        scrub: 0.55,
-        invalidateOnRefresh: true,
-      },
-    })
-
-    return () => {
-      tween.scrollTrigger?.kill()
-      tween.kill()
-    }
-  }, [reduceMotion])
-
-  useEffect(() => {
-    if (reduceMotion) return undefined
-    const node = marqueeRef.current
-    if (!node) return undefined
-
-    let offset = 0
-    let frame = 0
-    const tick = () => {
-      const velocity = Math.abs(getLenis()?.velocity || 0)
-      offset -= 0.45 + velocity * 0.18
-      const width = node.scrollWidth / 2
-      if (Math.abs(offset) > width) offset += width
-      node.style.transform = `translate3d(${offset}px,0,0)`
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [reduceMotion])
-
   const frameIndex = Math.min(frames.length - 1, Math.floor(progress * frames.length))
   const frame = frames[frameIndex]
-  const marqueeItems = [...suites, ...suites]
-  const reducedActive =
-    reducedChapter <= 3 ? reducedChapter : reducedChapter === 4 ? 3 : 4
+  const chapter = reduceMotion ? reducedChapter : null
+  const onShelf = reduceMotion ? chapter === 4 : stageIndex === SECTOR_STAGE_START
+  const photoActive =
+    sectorFocus != null
+      ? SECTOR_STAGE_START + sectorFocus
+      : onShelf
+        ? SECTOR_STAGE_START
+        : reduceMotion
+          ? chapter <= 3
+            ? chapter
+            : CLOSE_STAGE
+          : stageIndex
 
   return (
     <>
       <PhotoStage
         images={stageImages}
-        active={reduceMotion ? reducedActive : stageIndex}
+        active={photoActive}
         kenBurns={!reduceMotion}
       />
 
@@ -321,7 +322,7 @@ export default function Home() {
                 <span className="hero__cta-icon hero__cta-icon--start" aria-hidden="true">
                   <span className="hero__cta-arrow">→</span>
                 </span>
-                <span className="hero__cta-label">See the suites</span>
+                <span className="hero__cta-label">See the software</span>
                 <span className="hero__cta-icon hero__cta-icon--end" aria-hidden="true">
                   <span className="hero__cta-arrow">→</span>
                 </span>
@@ -338,37 +339,35 @@ export default function Home() {
         ref={storyRef}
       >
         <div className="channel__pin" ref={pinRef}>
-          <div className="channel__path" aria-hidden="true">
-            <div className="channel__rail">
+          <div className="channel__path">
+            <div className="channel__rail" aria-hidden="true">
               <span
                 className="channel__rail-fill"
                 style={{ transform: `scaleY(${reduceMotion ? 1 : progress})` }}
               />
               <span
                 className="channel__rail-dot"
-                style={{ top: `${Math.min(96, (reduceMotion ? 1 : progress) * 100)}%` }}
+                style={{
+                  top: `${Math.min(96, Math.max(4, (reduceMotion ? 1 : progress) * 100))}%`,
+                }}
               />
             </div>
-            <div className="channel__names">
-              {featuredSuites.map((suite, index) => {
-                const travel = reduceMotion
-                  ? index / Math.max(featuredSuites.length - 1, 1)
-                  : (progress + index / featuredSuites.length) % 1
-                const closeness = 1 - Math.min(1, Math.abs(travel - (reduceMotion ? 1 : progress)))
+            <ol className="channel__names">
+              {frames.map((item, index) => {
+                const top =
+                  frames.length === 1 ? 0 : (index / (frames.length - 1)) * 100
+                const active = reduceMotion || index === frameIndex
                 return (
-                  <span
-                    key={suite.slug}
-                    className="channel__suite"
-                    style={{
-                      top: `${travel * 100}%`,
-                      opacity: 0.28 + closeness * 0.72,
-                    }}
+                  <li
+                    key={item.kicker}
+                    className={`channel__suite${active ? ' is-active' : ''}`}
+                    style={{ top: `${top}%` }}
                   >
-                    {suite.name}
-                  </span>
+                    {item.kicker}
+                  </li>
                 )
               })}
-            </div>
+            </ol>
           </div>
 
           {reduceMotion ? (
@@ -386,52 +385,51 @@ export default function Home() {
               <p className="label">{frame.kicker}</p>
               <h2>{frame.title}</h2>
               <p>{frame.copy}</p>
-              <ol className="channel__steps">
-                {frames.map((item, index) => (
-                  <li key={item.kicker} className={index === frameIndex ? 'is-active' : undefined}>
-                    {item.kicker}
-                  </li>
-                ))}
-              </ol>
             </div>
           )}
         </div>
       </section>
 
-      <section className="suite-gallery" ref={galleryRef} data-home-step>
-        <div className="suite-gallery__head">
-          <p className="label">Suites on sale</p>
-          <h2>Open a system. Put it to work.</h2>
+      <section className="sector-shelf" data-home-step>
+        <div className="sector-shelf__head">
+          <p className="label">Software by sector</p>
+          <h2>Choose the work you need to run.</h2>
         </div>
-        <div className="marquee" aria-hidden="true">
-          <div className="marquee__track" ref={marqueeRef}>
-            {marqueeItems.map((suite, index) => (
-              <span key={`${suite.slug}-${index}`}>{suite.name}</span>
-            ))}
-          </div>
-        </div>
-        <div className="suite-gallery__track" ref={trackRef}>
-          {featuredSuites.map((suite) => (
-            <Link key={suite.slug} className="suite-card suite-card--photo" to={`/products/${suite.slug}`}>
-              <span className="suite-card__media">
-                <img src={suite.image} alt={suite.alt} />
+        <div className="sector-shelf__grid">
+          {catalogSectors.map((item, index) => (
+            <Link
+              key={item.sector}
+              className={`sector-plate${sectorFocus === index ? ' is-active' : ''}`}
+              to={item.path}
+              onPointerEnter={() => setSectorFocus(index)}
+              onPointerLeave={() => setSectorFocus(null)}
+              onFocus={() => setSectorFocus(index)}
+              onBlur={() => setSectorFocus(null)}
+            >
+              <span className="sector-plate__media">
+                <img src={item.cover.src} alt={item.cover.alt} />
               </span>
-              <p className="label">{suite.audience}</p>
-              <h3>{suite.name}</h3>
-              <p>{suite.job}</p>
+              <span className="sector-plate__shade" />
+              <span className="sector-plate__copy">
+                <p className="label">
+                  {item.count} {item.count === 1 ? 'app' : 'apps'}
+                </p>
+                <h3>{item.sector}</h3>
+                <p>{item.blurb}</p>
+              </span>
             </Link>
           ))}
         </div>
         <Link className="text-link" to="/products">
-          See every suite ↗
+          See all sectors ↗
         </Link>
       </section>
 
       <section className="close-band close-band--photo" data-home-step>
-        <h2>Need a suite, or a partner to build the next one?</h2>
+        <h2>Need software, or a partner to build the next one?</h2>
         <div className="close-band__actions">
           <Link className="btn btn--gold" to="/products">
-            Buy a suite
+            Buy software
           </Link>
           <Link className="btn btn--outline" to="/collaborate">
             Request a collaboration

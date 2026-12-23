@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import RequestForm from '../components/RequestForm'
 import PhotoStage from '../components/PhotoStage'
-import { getSuite } from '../data/suites'
+import { getSuite, sectorPath } from '../data/suites'
 import { sendBuyRequest } from '../lib/email'
 
 export default function ProductDetail() {
@@ -50,7 +50,7 @@ export default function ProductDetail() {
   if (!suite) {
     return (
       <section className="page-panel">
-        <h1>That suite is not in the catalog.</h1>
+        <h1>That software is not in the catalog.</h1>
         <Link className="text-link" to="/products">
           Back to products
         </Link>
@@ -62,8 +62,8 @@ export default function ProductDetail() {
     <>
       <PhotoStage images={[{ src: suite.image, alt: suite.alt }]} active={0} />
       <header className="detail-hero">
-        <Link className="text-link" to="/products">
-          ← All suites
+        <Link className="text-link" to={sectorPath(suite.sector)}>
+          ← {suite.sector}
         </Link>
         <p className="label">{suite.audience}</p>
         <h1>{suite.name}</h1>
@@ -89,7 +89,7 @@ export default function ProductDetail() {
       </div>
 
       <aside className="detail__buy" ref={buyRef}>
-        <p className="label">Buy this suite</p>
+        <p className="label">Buy this software</p>
         <h2>Send a request. We follow up by email.</h2>
         <p>No payment is taken here. Tell us who you are and we will continue the sale from our inbox.</p>
         {buyOpen ? (

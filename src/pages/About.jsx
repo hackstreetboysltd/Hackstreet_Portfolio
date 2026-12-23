@@ -13,7 +13,7 @@ const chapters = [
     title: 'Vision',
     copy: 'A world where every software, regardless of budget or reach, finds the people who need it with little to no hassle.',
     image: '/images/about-vision.jpg',
-    alt: 'Someone checking a phone in blue light',
+    alt: 'Hands holding a phone with a market chart',
   },
   {
     title: 'Goal',

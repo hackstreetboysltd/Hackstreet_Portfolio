@@ -11,7 +11,7 @@ export default function Collaborate() {
   return (
     <>
       <PhotoStage
-        images={[{ src: '/images/collaborate.jpg', alt: 'A team planning work at office desks' }]}
+        images={[{ src: '/images/collaborate.jpg', alt: 'A laptop open on a table in an empty office lounge' }]}
         active={0}
       />
       <section className="page-panel collab-page">
@@ -19,13 +19,13 @@ export default function Collaborate() {
           <p className="label">Collaborate</p>
           <h1>Request a collaboration.</h1>
           <p>
-            Tell us whether you want to work on a suite or a service. We read every request
+            Tell us whether you want to work on software or a service. We read every request
             and reply from the company inbox.
           </p>
           <img
             className="collab-page__photo"
             src="/images/collaborate.jpg"
-            alt="A team planning work at office desks"
+            alt="A laptop open on a table in an empty office lounge"
           />
         </div>
         <RequestForm
@@ -46,11 +46,11 @@ export default function Collaborate() {
               name: 'intent',
               label: 'I want to collaborate on',
               type: 'select',
-              options: ['A suite we already sell', 'A service we can build'],
+              options: ['Software we already sell', 'A service we can build'],
             },
             {
               name: 'target',
-              label: 'Suite or service',
+              label: 'Software or service',
               type: 'select',
               options: targets,
             },

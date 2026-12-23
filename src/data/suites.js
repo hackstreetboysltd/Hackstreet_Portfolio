@@ -6,6 +6,7 @@ export const suites = [
     description:
       'A working system for savings and credit cooperatives. Staff can follow members, contributions, and day-to-day operations without juggling separate books.',
     audience: 'SACCOs and member-owned finance groups',
+    sector: 'Finance',
     does: [
       'Keep member records and savings activity in one place',
       'Give staff a clear view of daily operations',
@@ -13,7 +14,9 @@ export const suites = [
     ],
     featured: true,
     image: '/images/suite-sacco.jpg',
-    alt: 'A staff member working through records at a computer',
+    alt: 'A calculator, coins, cash, and a handwritten savings notebook',
+    cardImage: '/images/card-sacco-management.jpg',
+    cardAlt: 'A laptop budget, receipts, and a calculator on a desk',
   },
   {
     slug: 'digital-apps-marketplace',
@@ -22,6 +25,7 @@ export const suites = [
     description:
       'An online community for digital apps and products. Buyers can look through available software, compare what it does, and get what they need without hunting across scattered listings.',
     audience: 'People looking for ready software, and makers listing it',
+    sector: 'Commerce',
     does: [
       'Browse apps and products in one place',
       'See what each listing is for before you commit',
@@ -29,7 +33,9 @@ export const suites = [
     ],
     featured: true,
     image: '/images/suite-marketplace.jpg',
-    alt: 'Traders and shoppers outside Nairobi City Market',
+    alt: 'Hands browsing a product catalog on a laptop',
+    cardImage: '/images/card-digital-apps-marketplace.jpg',
+    cardAlt: 'Hands shopping on a laptop while holding a payment card',
   },
   {
     slug: 'nse-investor-tracker',
@@ -38,6 +44,7 @@ export const suites = [
     description:
       'A mobile and web tracker for people watching the Nairobi Securities Exchange. It helps investors keep a pulse on the market without living inside a terminal.',
     audience: 'Retail investors following the NSE',
+    sector: 'Finance',
     does: [
       'Follow NSE activity from a phone or browser',
       'Keep a simple pulse on the market',
@@ -45,7 +52,9 @@ export const suites = [
     ],
     featured: true,
     image: '/images/suite-nse.jpg',
-    alt: 'An investor checking a market screen on a phone',
+    alt: 'A hand holding a phone with a market chart',
+    cardImage: '/images/card-nse-investor-tracker.jpg',
+    cardAlt: 'A hand holding a phone with a market chart',
   },
   {
     slug: 'team-operations-portal',
@@ -54,6 +63,7 @@ export const suites = [
     description:
       'A private work hub for a company team. Staff sign in and use one place for the work that usually lives across chat, files, and side tools.',
     audience: 'Internal teams that need a shared operating space',
+    sector: 'Operations',
     does: [
       'Keep team work behind a private sign-in',
       'Put day-to-day operations in one portal',
@@ -61,7 +71,9 @@ export const suites = [
     ],
     featured: false,
     image: '/images/suite-team.jpg',
-    alt: 'A developer working through a private laptop session',
+    alt: 'An empty office desk with laptops and monitors',
+    cardImage: '/images/card-team-operations-portal.jpg',
+    cardAlt: 'A laptop on a quiet desk by a window',
   },
   {
     slug: 'trading-learning-platform',
@@ -70,6 +82,7 @@ export const suites = [
     description:
       'A learning platform whose main subject is trading. It takes beginners through structured lessons so they can build skill instead of guessing from scattered tips.',
     audience: 'People learning to trade',
+    sector: 'Finance',
     does: [
       'Teach trading in a structured path',
       'Support beginners with lessons they can finish',
@@ -77,7 +90,9 @@ export const suites = [
     ],
     featured: false,
     image: '/images/suite-trading.jpg',
-    alt: 'A learner at a desk with a laptop open',
+    alt: 'A trading desk with a laptop, phone charts, and printed graphs',
+    cardImage: '/images/card-trading-learning-platform.jpg',
+    cardAlt: 'Handwritten trading notes on a desk',
   },
   {
     slug: 'shared-investment-pot',
@@ -86,6 +101,7 @@ export const suites = [
     description:
       'A phone-first shared investment pot for one crew. Each member can see what they can move, their slice of the whole pot, and the record of deposits and withdrawals.',
     audience: 'Small investment groups',
+    sector: 'Finance',
     does: [
       'Show each member their share of the pot',
       'Record deposits, withdrawals, and transfers',
@@ -93,7 +109,9 @@ export const suites = [
     ],
     featured: true,
     image: '/images/suite-pot.jpg',
-    alt: 'A small crew standing together outdoors',
+    alt: 'Hands, coffee cups, and a phone on a shared cafe table',
+    cardImage: '/images/card-shared-investment-pot.jpg',
+    cardAlt: 'Hands, phones, and coffee cups on a shared cafe table',
   },
   {
     slug: 'event-ticketing',
@@ -102,6 +120,7 @@ export const suites = [
     description:
       'A web app for buying tickets to a live event. Guests can get in without paper lists, and organisers can see who is coming.',
     audience: 'Event organisers and guests',
+    sector: 'Events',
     does: [
       'Sell tickets from the web',
       'Give guests a clear way to buy in',
@@ -109,7 +128,9 @@ export const suites = [
     ],
     featured: false,
     image: '/images/suite-tickets.jpg',
-    alt: 'A crowd gathered for a live night concert',
+    alt: 'Stage lights on a dark concert rig',
+    cardImage: '/images/card-event-ticketing.jpg',
+    cardAlt: 'Hands holding cinema tickets',
   },
   {
     slug: 'home-healthcare-booking',
@@ -118,6 +139,7 @@ export const suites = [
     description:
       'A mobile app that helps people in Nairobi find home healthcare. Patients can request care, and providers can be matched to visits at home.',
     audience: 'Patients and home-care providers in Nairobi',
+    sector: 'Health',
     does: [
       'Help patients request care at home',
       'Connect them with available providers',
@@ -126,6 +148,8 @@ export const suites = [
     featured: true,
     image: '/images/suite-health.jpg',
     alt: 'A hospital building with rows of windows in Nairobi',
+    cardImage: '/images/card-home-healthcare-booking.jpg',
+    cardAlt: 'A blood pressure cuff, pill organiser, and medicines on a bed',
   },
   {
     slug: 'software-testing-portal',
@@ -134,6 +158,7 @@ export const suites = [
     description:
       'An invite-only portal for testing software. Teams put an app up for a set time, selected testers work through it, and reports come back in a structured way.',
     audience: 'Product teams that need real testers',
+    sector: 'Operations',
     does: [
       'Invite selected testers for a set window',
       'Let testers launch the app and report issues',
@@ -141,7 +166,9 @@ export const suites = [
     ],
     featured: false,
     image: '/images/suite-testing.jpg',
-    alt: 'A tester reviewing software on a laptop',
+    alt: 'A hand checking a test plan beside two laptop screens',
+    cardImage: '/images/card-software-testing-portal.jpg',
+    cardAlt: 'A tester’s desk with a laptop, monitor, phone, and tablet',
   },
   {
     slug: 'pupillage-management',
@@ -150,6 +177,7 @@ export const suites = [
     description:
       'A management platform for the Kenya School of Law pupillage programme. It follows the programme so pupils, supervisors, and staff are not running it from scattered files.',
     audience: 'Kenya School of Law pupillage staff and pupils',
+    sector: 'Education',
     does: [
       'Track the pupillage programme in one place',
       'Give staff a clear view of progress',
@@ -158,6 +186,8 @@ export const suites = [
     featured: false,
     image: '/images/suite-pupillage.jpg',
     alt: 'An empty classroom with desks facing a chalkboard',
+    cardImage: '/images/card-pupillage-management.jpg',
+    cardAlt: 'A law book and papers on a wooden desk',
   },
   {
     slug: 'neighbourhood-delivery',
@@ -166,6 +196,7 @@ export const suites = [
     description:
       'An on-demand delivery platform for neighbourhood commerce. Customers order from local vendors, and riders move those orders through the neighbourhood.',
     audience: 'Local customers, vendors, and riders',
+    sector: 'Commerce',
     does: [
       'Take orders from nearby vendors',
       'Give riders a clear delivery path',
@@ -173,7 +204,9 @@ export const suites = [
     ],
     featured: false,
     image: '/images/suite-delivery.jpg',
-    alt: 'A rider moving through a Nairobi street market',
+    alt: 'A packed paper delivery bag on a counter',
+    cardImage: '/images/card-neighbourhood-delivery.jpg',
+    cardAlt: 'Hands sealing a packed cardboard box',
   },
 ]
 
@@ -182,3 +215,91 @@ export function getSuite(slug) {
 }
 
 export const featuredSuites = suites.filter((suite) => suite.featured)
+
+export const sectors = ['Finance', 'Commerce', 'Health', 'Education', 'Operations', 'Events']
+
+const sectorBlurbs = {
+  Finance: 'SACCO books, market watching, trading lessons, and shared pots.',
+  Commerce: 'App marketplaces and neighbourhood delivery.',
+  Health: 'Care at home for patients and providers in Nairobi.',
+  Education: 'Kenya School of Law pupillage, followed from one desk.',
+  Operations: 'Private team portals and invite-only software testing.',
+  Events: 'Ticket sales and guest lists for a live night.',
+}
+
+const sectorCoverSlugs = {
+  Finance: ['sacco-management', 'nse-investor-tracker', 'shared-investment-pot'],
+  Commerce: ['digital-apps-marketplace', 'neighbourhood-delivery'],
+  Health: ['home-healthcare-booking'],
+  Education: ['pupillage-management'],
+  Operations: ['team-operations-portal', 'software-testing-portal'],
+  Events: ['event-ticketing'],
+}
+
+export function sectorSlug(sector) {
+  return sector.toLowerCase()
+}
+
+export function sectorPath(sector) {
+  return `/products/sector/${sectorSlug(sector)}`
+}
+
+export function getSector(slug) {
+  return sectors.find((sector) => sectorSlug(sector) === slug?.toLowerCase()) ?? null
+}
+
+export function suitesInSector(sector) {
+  return suites.filter((suite) => suite.sector === sector)
+}
+
+export function sectorPhotos(sector) {
+  return (sectorCoverSlugs[sector] ?? [])
+    .map((slug) => getSuite(slug))
+    .filter(Boolean)
+    .map((suite) => ({ src: suite.image, alt: suite.alt }))
+}
+
+const sectorCardArt = {
+  Finance: {
+    src: '/images/card-sector-finance.jpg',
+    alt: 'A calculator, coins, and a notebook on a finance desk',
+  },
+  Commerce: {
+    src: '/images/card-sector-commerce.jpg',
+    alt: 'A miniature shopping cart with packages on a laptop keyboard',
+  },
+  Health: {
+    src: '/images/card-sector-health.jpg',
+    alt: 'A first aid kit, stethoscope, and gloves',
+  },
+  Education: {
+    src: '/images/card-sector-education.jpg',
+    alt: 'Law books on wooden library shelves',
+  },
+  Operations: {
+    src: '/images/card-sector-operations.jpg',
+    alt: 'A laptop open on a table in an empty office lounge',
+  },
+  Events: {
+    src: '/images/card-sector-events.jpg',
+    alt: 'An empty concert hall with red seats facing the stage',
+  },
+}
+
+export function sectorCover(sector) {
+  return sectorCardArt[sector] ?? sectorPhotos(sector)[0] ?? null
+}
+
+export function sectorBlurb(sector) {
+  return sectorBlurbs[sector] ?? ''
+}
+
+export function homeSectors() {
+  return sectors.map((sector) => ({
+    sector,
+    path: sectorPath(sector),
+    cover: sectorCover(sector),
+    blurb: sectorBlurb(sector),
+    count: suitesInSector(sector).length,
+  }))
+}

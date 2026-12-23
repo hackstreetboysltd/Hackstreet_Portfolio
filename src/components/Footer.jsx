@@ -21,7 +21,7 @@ export default function Footer() {
       <div className="footer__bottom">
         <p className="footer__legal">
           <span className="footer__legal-full">
-            © 2026 Hackstreet Boys Limited. Photos from Wikimedia Commons.
+            © 2026 Hackstreet Boys Limited. Photos from Wikimedia Commons and Pexels.
           </span>
           <span className="footer__legal-short">© 2026 Hackstreet</span>
         </p>
