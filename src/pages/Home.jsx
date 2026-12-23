@@ -10,8 +10,8 @@ import useNearestChapter from '../lib/useNearestChapter'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const HERO_SCALE_FROM = 1.16
-const HERO_SCALE_DELTA = 0.14
+const HERO_SCALE_FROM = 1.05
+const HERO_SCALE_TO = 1.28
 
 const frames = [
   {
@@ -183,7 +183,7 @@ export default function Home() {
         end: 'bottom top',
         scrub: 0.4,
         onUpdate: (self) => {
-          const next = HERO_SCALE_FROM - self.progress * HERO_SCALE_DELTA
+          const next = HERO_SCALE_FROM + self.progress * (HERO_SCALE_TO - HERO_SCALE_FROM)
           setHeroScale(next)
           document.documentElement.style.setProperty('--hero-scale', String(next))
           document.documentElement.style.setProperty('--hero-dim', String(self.progress * 0.38))
