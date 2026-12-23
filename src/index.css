@@ -31,12 +31,14 @@
   --chart-hot: #244cff;
   --white: #ffffff;
   --space: clamp(1.25rem, 4vw, 4rem);
+  --nav-h: 4.25rem;
   --max: 1440px;
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-display: "Syne", system-ui, sans-serif;
   --font: var(--font-sans);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius-pill: 999px;
+  --hero-scale: 1;
 }
 
 h1,
@@ -53,7 +55,7 @@ h4 {
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   overflow-x: clip;
 }
 
@@ -81,6 +83,7 @@ img {
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 @keyframes rise {
@@ -125,7 +128,7 @@ img {
 }
 
 /* Keep connector endpoints visually attached on small stages. */
-@media (max-width: 768px) {
+@media (max-width: 599px) {
   @keyframes float-up {
     0%,
     100% {

@@ -3,7 +3,8 @@ set -euo pipefail
 
 # Usage: ./push.sh "your commit message"
 # Commits on Kakai, merges origin/Staging into Kakai, pushes Kakai,
-# then merges Kakai into Staging and pushes Staging.
+# merges Kakai into Staging and pushes Staging, then merges Staging
+# into main and pushes main. Vercel production deploys from main.
 # If a merge hits conflicts, lists them and waits so you can resolve
 # (or abort) before the script continues.
 
@@ -18,6 +19,7 @@ cd "$ROOT"
 
 BRANCH="Kakai"
 STAGING="Staging"
+PRODUCTION="main"
 EXPECTED_REMOTE="hackstreetboysltd/Hackstreet_Portfolio"
 COMMIT_MSG="$1"
 
@@ -216,6 +218,7 @@ git fetch origin
 
 ensure_local_branch "$BRANCH"
 ensure_local_branch "$STAGING"
+ensure_local_branch "$PRODUCTION"
 
 if [ "$current" != "$BRANCH" ]; then
   echo ">> Switching to ${BRANCH} (was on ${current})..."
@@ -276,9 +279,32 @@ staging_commit="$(git rev-parse --short HEAD)"
 echo ">> Pushing ${staging_commit} to origin/${STAGING}..."
 git push -u origin "$STAGING"
 
+echo ">> Updating ${PRODUCTION} with ${STAGING}..."
+ensure_clean_for_checkout
+git checkout "$PRODUCTION"
+
+echo ">> Fast-forwarding ${PRODUCTION} from origin..."
+if ! git pull --ff-only origin "$PRODUCTION"; then
+  echo ">> Fast-forward not possible — merging origin/${PRODUCTION} instead..."
+  if ! git pull --no-rebase origin "$PRODUCTION"; then
+    run_merge "$PRODUCTION" "origin/${PRODUCTION}" "origin/${PRODUCTION}" \
+      "origin/${STAGING} was already pushed (${staging_commit}). Abort only undoes the ${PRODUCTION} update."
+  fi
+fi
+
+run_merge "$PRODUCTION" "$STAGING" "$STAGING" \
+  "origin/${STAGING} was already pushed (${staging_commit}). Fix conflicts here, or abort and leave ${PRODUCTION} unchanged."
+
+production_commit="$(git rev-parse --short HEAD)"
+echo ">> Pushing ${production_commit} to origin/${PRODUCTION}..."
+git push -u origin "$PRODUCTION"
+echo ">> Production deploy starts from origin/${PRODUCTION} on Vercel."
+
 echo ">> Returning to ${BRANCH}..."
 git checkout "$BRANCH"
 
 echo ">> Done."
 echo ">> Pushed ${commit} → origin/${BRANCH}"
 echo ">> Merged into origin/${STAGING} (${staging_commit})"
+echo ">> Merged into origin/${PRODUCTION} (${production_commit})"
+echo ">> Production: https://hackstreet-portfolio.vercel.app"
