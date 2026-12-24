@@ -1,7 +1,10 @@
 export const suites = [
   {
     slug: 'sacco-management',
-    name: 'SACCO management system',
+    name: 'Hackstreet Akiba',
+    aliases: ['SACCO management system', 'Mo-Shakers', 'Akiba'],
+    logo: '/images/logos/sacco-management.svg',
+    cardHue: ['#16325c', '#c4a15a'],
     job: 'Run members, savings, and loans from one desk.',
     description:
       'A working system for savings and credit cooperatives. Staff can follow members, contributions, and day-to-day operations without juggling separate books.',
@@ -20,7 +23,10 @@ export const suites = [
   },
   {
     slug: 'digital-apps-marketplace',
-    name: 'Digital apps marketplace',
+    name: 'Hackstreet Shiriki',
+    aliases: ['Digital apps marketplace', 'Shiriki'],
+    logo: '/images/logos/digital-apps-marketplace.svg',
+    cardHue: ['#2a245c', '#7a68c4'],
     job: 'Let buyers browse and get apps from one community.',
     description:
       'An online community for digital apps and products. Buyers can look through available software, compare what it does, and get what they need without hunting across scattered listings.',
@@ -39,7 +45,10 @@ export const suites = [
   },
   {
     slug: 'nse-investor-tracker',
-    name: 'NSE investor tracker',
+    name: 'Hackstreet Dira',
+    aliases: ['NSE investor tracker', 'Investor Pulse', 'Dira'],
+    logo: '/images/logos/nse-investor-tracker.svg',
+    cardHue: ['#0d3a46', '#2f9a8e'],
     job: 'Follow the Nairobi Securities Exchange from phone or web.',
     description:
       'A mobile and web tracker for people watching the Nairobi Securities Exchange. It helps investors keep a pulse on the market without living inside a terminal.',
@@ -58,7 +67,10 @@ export const suites = [
   },
   {
     slug: 'team-operations-portal',
-    name: 'Team operations portal',
+    name: 'Hackstreet Internal App',
+    aliases: ['Team operations portal', 'Internal App'],
+    logo: '/images/logos/team-operations-portal.svg',
+    cardHue: ['#1c3348', '#5b7c96'],
     job: 'Give a team one private place to work.',
     description:
       'A private work hub for a company team. Staff sign in and use one place for the work that usually lives across chat, files, and side tools.',
@@ -77,7 +89,10 @@ export const suites = [
   },
   {
     slug: 'trading-learning-platform',
-    name: 'Trading learning platform',
+    name: 'Hackstreet Soko',
+    aliases: ['Trading learning platform', 'Tradey Markets', 'Soko'],
+    logo: '/images/logos/trading-learning-platform.svg',
+    cardHue: ['#5a2c12', '#d4893a'],
     job: 'Take beginners through trading, step by step.',
     description:
       'A learning platform whose main subject is trading. It takes beginners through structured lessons so they can build skill instead of guessing from scattered tips.',
@@ -96,7 +111,10 @@ export const suites = [
   },
   {
     slug: 'shared-investment-pot',
-    name: 'Shared investment pot',
+    name: 'Hackstreet Mfuko',
+    aliases: ['Shared investment pot', 'PesaMatters', 'Mfuko'],
+    logo: '/images/logos/shared-investment-pot.svg',
+    cardHue: ['#163d32', '#4f8f68'],
     job: 'Run a phone-first pot for one investment crew.',
     description:
       'A phone-first shared investment pot for one crew. Each member can see what they can move, their slice of the whole pot, and the record of deposits and withdrawals.',
@@ -115,7 +133,10 @@ export const suites = [
   },
   {
     slug: 'event-ticketing',
-    name: 'Event ticketing',
+    name: 'Hackstreet Sherehe',
+    aliases: ['Event ticketing', 'Sherehe'],
+    logo: '/images/logos/event-ticketing.svg',
+    cardHue: ['#3a1838', '#b04d72'],
     job: 'Sell and hold tickets for a live night.',
     description:
       'A web app for buying tickets to a live event. Guests can get in without paper lists, and organisers can see who is coming.',
@@ -134,7 +155,10 @@ export const suites = [
   },
   {
     slug: 'home-healthcare-booking',
-    name: 'Home healthcare booking',
+    name: 'Hackstreet Afya',
+    aliases: ['Home healthcare booking', 'JANELL HEALTH', 'Afya'],
+    logo: '/images/logos/home-healthcare-booking.svg',
+    cardHue: ['#1a4540', '#6aaa8c'],
     job: 'Help people in Nairobi find home healthcare.',
     description:
       'A mobile app that helps people in Nairobi find home healthcare. Patients can request care, and providers can be matched to visits at home.',
@@ -153,7 +177,10 @@ export const suites = [
   },
   {
     slug: 'software-testing-portal',
-    name: 'Software testing portal',
+    name: 'Hackstreet Jaribu',
+    aliases: ['Software testing portal', 'Testicon', 'Jaribu'],
+    logo: '/images/logos/software-testing-portal.svg',
+    cardHue: ['#27244e', '#5d6eae'],
     job: 'Invite testers, collect reports, and close the loop.',
     description:
       'An invite-only portal for testing software. Teams put an app up for a set time, selected testers work through it, and reports come back in a structured way.',
@@ -172,7 +199,10 @@ export const suites = [
   },
   {
     slug: 'pupillage-management',
-    name: 'Pupillage management platform',
+    name: 'Hackstreet Sheria',
+    aliases: ['Pupillage management platform', 'Pupillage Manager', 'Sheria'],
+    logo: '/images/logos/pupillage-management.svg',
+    cardHue: ['#3a2030', '#8c5162'],
     job: 'Follow Kenya School of Law pupillage from one programme desk.',
     description:
       'A management platform for the Kenya School of Law pupillage programme. It follows the programme so pupils, supervisors, and staff are not running it from scattered files.',
@@ -191,7 +221,10 @@ export const suites = [
   },
   {
     slug: 'neighbourhood-delivery',
-    name: 'Neighbourhood delivery marketplace',
+    name: 'Hackstreet Mtaani',
+    aliases: ['Neighbourhood delivery marketplace', 'Mtaani'],
+    logo: '/images/logos/neighbourhood-delivery.svg',
+    cardHue: ['#5c2a20', '#c56a3c'],
     job: 'Let customers order from local vendors and get it delivered.',
     description:
       'An on-demand delivery platform for neighbourhood commerce. Customers order from local vendors, and riders move those orders through the neighbourhood.',

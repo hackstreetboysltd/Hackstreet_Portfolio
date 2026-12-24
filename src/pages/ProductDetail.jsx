@@ -65,6 +65,7 @@ export default function ProductDetail() {
         <Link className="text-link" to={sectorPath(suite.sector)}>
           ← {suite.sector}
         </Link>
+        <img className="app-logo app-logo--detail" src={suite.logo} alt="" />
         <p className="label">{suite.audience}</p>
         <h1>{suite.name}</h1>
         <p>{suite.job}</p>

@@ -36,16 +36,10 @@ export default function Sector() {
       <PhotoStage images={images} active={stageIndex} />
       <section className="page-panel products-stage sector-stage">
         <header className="page-panel__intro">
-          <Link className="text-link" to="/products">
-            ← All sectors
-          </Link>
-          <p className="label">{sector}</p>
-          <h1>{sector} software</h1>
-          <p>Open an app to see who it serves, then send a buy request.</p>
+          <h1>{sector}</h1>
         </header>
         <div className="catalog">
           <label className="catalog-search">
-            <span className="label">Find software</span>
             <input
               type="search"
               value={query}
@@ -53,7 +47,8 @@ export default function Sector() {
                 setQuery(event.target.value)
                 setActive(0)
               }}
-              placeholder={`Search ${sector.toLowerCase()} software`}
+              placeholder={`Search ${sector.toLowerCase()}`}
+              aria-label={`Search ${sector.toLowerCase()}`}
               autoComplete="off"
             />
           </label>
@@ -64,18 +59,15 @@ export default function Sector() {
                   key={suite.slug}
                   className={`app-card${index === stageIndex ? ' is-active' : ''}`}
                   to={`/products/${suite.slug}`}
+                  aria-label={suite.name}
+                  style={{
+                    '--hue-a': suite.cardHue[0],
+                    '--hue-b': suite.cardHue[1],
+                  }}
                   onPointerEnter={() => setActive(index)}
                   onFocus={() => setActive(index)}
                 >
-                  <span className="app-card__media">
-                    <img src={suite.cardImage} alt={suite.cardAlt} />
-                  </span>
-                  <span className="app-card__copy">
-                    <p className="label">{suite.audience}</p>
-                    <h2>{suite.name}</h2>
-                    <p>{suite.job}</p>
-                    <span className="product-card__go">Open software ↗</span>
-                  </span>
+                  <img className="app-logo" src={suite.logo} alt="" />
                 </Link>
               ))}
             </div>

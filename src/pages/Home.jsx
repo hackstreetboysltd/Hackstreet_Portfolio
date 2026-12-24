@@ -29,12 +29,14 @@ const frames = [
     kicker: 'Software exists',
     title: 'Working systems are already being built.',
     copy: 'SACCOs, clinics, markets, classrooms, and crews already have software that can run the work.',
+    foot: 'SACCOs · Clinics · Markets · Classrooms · Crews',
     image: { src: '/images/home-software.jpg', alt: 'A laptop, notebook, and pen on a wooden desk' },
   },
   {
     kicker: 'People need it',
     title: 'The people who need that software still miss it.',
     copy: 'Budget, reach, and hassle keep useful systems away from the people they were made for.',
+    foot: 'Budget · Reach · Hassle',
     image: { src: '/images/home-people.jpg', alt: 'Open market stalls with clothes and bags' },
   },
   {
@@ -44,6 +46,23 @@ const frames = [
     image: { src: '/images/home-channel.jpg', alt: 'A wet Nairobi road at night' },
   },
 ]
+
+function ChannelFoot({ frame }) {
+  if (frame.foot) {
+    return <p className="channel__foot">{frame.foot}</p>
+  }
+
+  return (
+    <div className="channel__foot channel__foot--actions">
+      <Link className="text-link" to="/products">
+        See the software
+      </Link>
+      <Link className="text-link" to="/collaborate">
+        Request a collaboration
+      </Link>
+    </div>
+  )
+}
 
 const catalogSectors = homeSectors()
 
@@ -203,10 +222,11 @@ export default function Home() {
 
       ScrollTrigger.create({
         trigger: story,
-        start: 'top 72%',
-        end: 'top top',
+        start: 'top top',
+        end: 'bottom top',
         onEnter: () => setStageIndex(1),
         onEnterBack: () => setStageIndex(1),
+        onLeaveBack: () => setStageIndex(0),
       })
 
       ScrollTrigger.create({
@@ -225,7 +245,7 @@ export default function Home() {
 
       ScrollTrigger.create({
         trigger: landing,
-        start: 'top center',
+        start: 'top top',
         end: 'bottom center',
         onToggle: (self) => self.isActive && setStageIndex(0),
       })
@@ -377,14 +397,18 @@ export default function Home() {
                   <p className="label">{item.kicker}</p>
                   <h2>{item.title}</h2>
                   <p>{item.copy}</p>
+                  <ChannelFoot frame={item} />
                 </article>
               ))}
             </div>
           ) : (
             <div className="channel__copy">
-              <p className="label">{frame.kicker}</p>
-              <h2>{frame.title}</h2>
-              <p>{frame.copy}</p>
+              <div className="channel__copy-main">
+                <p className="label">{frame.kicker}</p>
+                <h2>{frame.title}</h2>
+                <p>{frame.copy}</p>
+              </div>
+              <ChannelFoot frame={frame} />
             </div>
           )}
         </div>
