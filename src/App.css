@@ -1309,8 +1309,13 @@ textarea:focus-visible {
   .channel__copy-main,
   .channel__copy--static article {
     padding: 1.15rem 1.15rem 1.25rem;
-    border: 1px solid rgba(245, 244, 238, 0.14);
+    border: 1px solid transparent;
     border-radius: 1.25rem;
+  }
+
+  .channel__copy-main,
+  .channel__copy--static article.is-active {
+    border-color: rgba(245, 244, 238, 0.14);
     background: rgba(11, 34, 75, 0.62);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
@@ -2197,7 +2202,7 @@ textarea:focus-visible {
 
 @media (max-width: 599px) and (prefers-reduced-transparency: reduce) {
   .channel__copy-main,
-  .channel__copy--static article {
+  .channel__copy--static article.is-active {
     background: var(--navy);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

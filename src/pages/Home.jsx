@@ -334,8 +334,12 @@ export default function Home() {
 
           {reduceMotion ? (
             <div className="channel__copy channel__copy--static">
-              {frames.map((item) => (
-                <article key={item.kicker} data-home-step>
+              {frames.map((item, index) => (
+                <article
+                  key={item.kicker}
+                  data-home-step
+                  className={reducedChapter === index + 1 ? 'is-active' : undefined}
+                >
                   <p className="label">{item.kicker}</p>
                   <h2>{item.title}</h2>
                   <p>{item.copy}</p>
