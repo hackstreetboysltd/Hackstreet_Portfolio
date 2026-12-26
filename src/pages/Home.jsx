@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Waves from '../components/Waves'
 import PhotoStage from '../components/PhotoStage'
 import { homeSectors, sectors } from '../data/suites'
+import { setHomeChapter } from '../lib/homeChapter'
 import { prefersReducedMotion } from '../lib/motion'
 import useNearestChapter from '../lib/useNearestChapter'
 
@@ -72,69 +73,6 @@ const stageImages = [
   ...catalogSectors.map((item) => item.cover),
   { src: '/images/home-close.jpg', alt: 'An empty office desk with laptops and monitors' },
 ]
-
-function enterChannel(reduceMotion) {
-  document.getElementById('channel')?.scrollIntoView({
-    behavior: reduceMotion ? 'auto' : 'smooth',
-  })
-}
-
-function HoldEnter({ reduceMotion }) {
-  const [fill, setFill] = useState(0)
-  const frame = useRef(0)
-  const started = useRef(0)
-
-  const stopHold = () => {
-    cancelAnimationFrame(frame.current)
-    started.current = 0
-    setFill(0)
-  }
-
-  const startHold = (event) => {
-    if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-
-    if (reduceMotion) {
-      enterChannel(true)
-      return
-    }
-
-    cancelAnimationFrame(frame.current)
-    started.current = 0
-
-    const tick = (now) => {
-      if (!started.current) started.current = now
-      const next = Math.min(1, (now - started.current) / 720)
-      setFill(next)
-      if (next >= 1) {
-        stopHold()
-        enterChannel(false)
-        return
-      }
-      frame.current = requestAnimationFrame(tick)
-    }
-
-    frame.current = requestAnimationFrame(tick)
-  }
-
-  useEffect(() => () => cancelAnimationFrame(frame.current), [])
-
-  return (
-    <button
-      type="button"
-      className="hero__enter"
-      onPointerDown={startHold}
-      onPointerUp={stopHold}
-      onPointerLeave={stopHold}
-      onPointerCancel={stopHold}
-      onKeyDown={startHold}
-      onKeyUp={stopHold}
-    >
-      <span className="hero__enter-fill" style={{ transform: `scaleX(${fill})` }} />
-      <span>Hold or scroll into the channel</span>
-    </button>
-  )
-}
 
 export default function Home() {
   const heroRef = useRef(null)
@@ -299,6 +237,17 @@ export default function Home() {
   const frame = frames[frameIndex]
   const chapter = reduceMotion ? reducedChapter : null
   const onShelf = reduceMotion ? chapter === 4 : stageIndex === SECTOR_STAGE_START
+
+  useEffect(() => {
+    const labels = ['Software exists', 'People need it', 'The channel']
+    if (reduceMotion) {
+      setHomeChapter(reducedChapter >= 1 && reducedChapter <= 3 ? labels[reducedChapter - 1] : null)
+    } else {
+      setHomeChapter(stageIndex >= 1 && stageIndex <= 3 ? labels[stageIndex - 1] : null)
+    }
+  }, [reduceMotion, reducedChapter, stageIndex])
+
+  useEffect(() => () => setHomeChapter(null), [])
   const photoActive =
     sectorFocus != null
       ? SECTOR_STAGE_START + sectorFocus
@@ -335,19 +284,12 @@ export default function Home() {
             </h1>
             <p className="hero__lede">
               We digitize the world by putting working software in front of the people who
-              need it, with as little hassle as possible.
+              need it.
             </p>
             <div className="hero__actions">
               <Link className="hero__cta" to="/products">
-                <span className="hero__cta-icon hero__cta-icon--start" aria-hidden="true">
-                  <span className="hero__cta-arrow">→</span>
-                </span>
-                <span className="hero__cta-label">See the software</span>
-                <span className="hero__cta-icon hero__cta-icon--end" aria-hidden="true">
-                  <span className="hero__cta-arrow">→</span>
-                </span>
+                <span className="hero__cta-label">Software Suites</span>
               </Link>
-              <HoldEnter reduceMotion={reduceMotion} />
             </div>
           </div>
         </div>

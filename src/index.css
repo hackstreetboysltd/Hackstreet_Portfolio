@@ -57,6 +57,7 @@ h4 {
 html {
   scroll-behavior: auto;
   overflow-x: clip;
+  scroll-padding-top: var(--nav-h);
 }
 
 body {
@@ -84,6 +85,29 @@ img {
 #root {
   min-height: 100vh;
   min-height: 100dvh;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.7rem;
+  left: 0.85rem;
+  z-index: 60;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  background: var(--gold-btn);
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+#main-content:focus {
+  outline: none;
 }
 
 @keyframes rise {

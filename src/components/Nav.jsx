@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
+import { getSector, getSuite } from '../data/suites'
+import { getHomeChapter, subscribeHomeChapter } from '../lib/homeChapter'
+import { getLenis, prefersReducedMotion } from '../lib/motion'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -7,26 +10,8 @@ const links = [
   { to: '/about', label: 'About' },
 ]
 
-function formatNairobiTime() {
-  return new Date().toLocaleTimeString('en-GB', {
-    hour12: false,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    timeZone: 'Africa/Nairobi',
-  })
-}
-
-function useNairobiClock() {
-  const [time, setTime] = useState(formatNairobiTime)
-
-  useEffect(() => {
-    const id = setInterval(() => setTime(formatNairobiTime()), 1000)
-    return () => clearInterval(id)
-  }, [])
-
-  return time
-}
+const COMPACT_QUERY = '(max-width: 820px)'
+const CLOSE_MS = 250
 
 function GridMark() {
   return (
@@ -38,90 +23,341 @@ function GridMark() {
   )
 }
 
-export default function Nav() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const time = useNairobiClock()
-  const location = useLocation()
+function useHomeChapter() {
+  return useSyncExternalStore(subscribeHomeChapter, getHomeChapter, () => null)
+}
+
+function useCompactNav() {
+  const [compact, setCompact] = useState(() =>
+    typeof window === 'undefined' ? false : window.matchMedia(COMPACT_QUERY).matches,
+  )
 
   useEffect(() => {
-    setMenuOpen(false)
-  }, [location.pathname])
+    const media = window.matchMedia(COMPACT_QUERY)
+    const onChange = () => setCompact(media.matches)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  return compact
+}
+
+function placeLabel(pathname, homeChapter) {
+  if (pathname === '/') return homeChapter || 'Hackstreet'
+  if (pathname === '/products') return 'Products'
+  if (pathname === '/about') return 'About'
+  if (pathname === '/collaborate') return 'Collaborate'
+
+  const sectorMatch = pathname.match(/^\/products\/sector\/([^/]+)$/)
+  if (sectorMatch) return getSector(sectorMatch[1]) || 'Products'
+
+  const suiteMatch = pathname.match(/^\/products\/([^/]+)$/)
+  if (suiteMatch) return getSuite(suiteMatch[1])?.name || 'Products'
+
+  return 'Hackstreet'
+}
+
+function focusablesIn(root) {
+  if (!root) return []
+  return [...root.querySelectorAll('a[href], button:not([disabled])')].filter(
+    (node) => !node.hasAttribute('inert') && node.tabIndex !== -1,
+  )
+}
+
+export default function Nav() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const [shell, setShell] = useState(null)
+  const [chip, setChip] = useState({ x: 0, w: 0, ready: false })
+  const location = useLocation()
+  const homeChapter = useHomeChapter()
+  const compactNav = useCompactNav()
+  const reduceMotion = prefersReducedMotion()
+  const pillRef = useRef(null)
+  const barRef = useRef(null)
+  const sheetRef = useRef(null)
+  const linksRef = useRef(null)
+  const menuBtnRef = useRef(null)
+  const closeTimer = useRef(0)
+  const place = placeLabel(location.pathname, homeChapter)
+  const collaborateActive = location.pathname === '/collaborate'
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen((open) => {
+      if (!open) return open
+      setClosing(true)
+      window.clearTimeout(closeTimer.current)
+      closeTimer.current = window.setTimeout(
+        () => setClosing(false),
+        reduceMotion ? 0 : CLOSE_MS,
+      )
+      return false
+    })
+  }, [reduceMotion])
+
+  const measureShell = useCallback(() => {
+    if (!compactNav) {
+      setShell(null)
+      return
+    }
+
+    const pill = pillRef.current
+    const bar = barRef.current
+    const sheet = sheetRef.current
+    if (!pill || !bar) return
+
+    const styles = getComputedStyle(pill)
+    const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight)
+    const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom)
+    const compactWidth = Math.ceil(bar.scrollWidth + padX)
+    const compactHeight = Math.ceil(bar.offsetHeight + padY)
+
+    if (!menuOpen) {
+      setShell({
+        width: compactWidth,
+        height: compactHeight,
+        radius: compactHeight / 2,
+      })
+      return
+    }
+
+    const maxWidth = Math.min(window.innerWidth - 27.2, 352)
+    const sheetHeight = sheet ? Math.ceil(sheet.scrollHeight) : 0
+    setShell({
+      width: Math.max(compactWidth, maxWidth),
+      height: compactHeight + sheetHeight,
+      radius: 22,
+    })
+  }, [closing, compactNav, menuOpen])
+
+  const measureChip = useCallback(() => {
+    const nav = linksRef.current
+    const active = nav?.querySelector('a.is-active')
+    if (!nav || !active || compactNav) {
+      setChip((current) => ({ ...current, ready: false }))
+      return
+    }
+
+    const navBox = nav.getBoundingClientRect()
+    const activeBox = active.getBoundingClientRect()
+    setChip({
+      x: activeBox.left - navBox.left,
+      w: activeBox.width,
+      ready: true,
+    })
+  }, [compactNav])
+
+  useEffect(() => {
+    closeMenu()
+  }, [closeMenu, location.pathname])
+
+  useEffect(() => {
+    if (!compactNav) closeMenu()
+  }, [closeMenu, compactNav])
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', menuOpen)
-    return () => document.body.classList.remove('menu-open')
+    const main = document.getElementById('main-content')
+    const footer = document.querySelector('.footer')
+    const lenis = getLenis()
+
+    if (menuOpen) {
+      main?.setAttribute('inert', '')
+      footer?.setAttribute('inert', '')
+      lenis?.stop()
+    } else {
+      main?.removeAttribute('inert')
+      footer?.removeAttribute('inert')
+      lenis?.start()
+    }
+
+    return () => {
+      document.body.classList.remove('menu-open')
+      main?.removeAttribute('inert')
+      footer?.removeAttribute('inert')
+      lenis?.start()
+    }
   }, [menuOpen])
 
-  const closeMenu = () => setMenuOpen(false)
+  useLayoutEffect(() => {
+    measureShell()
+    measureChip()
+  }, [measureChip, measureShell, menuOpen, place, closing, location.pathname])
+
+  useEffect(() => {
+    const onResize = () => {
+      measureShell()
+      measureChip()
+    }
+    window.addEventListener('resize', onResize)
+    const observer = new ResizeObserver(onResize)
+    if (barRef.current) observer.observe(barRef.current)
+    if (sheetRef.current) observer.observe(sheetRef.current)
+    if (linksRef.current) observer.observe(linksRef.current)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      observer.disconnect()
+    }
+  }, [measureChip, measureShell])
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+
+    const button = menuBtnRef.current
+    const sheet = sheetRef.current
+    const firstLink = sheet?.querySelector('a')
+    firstLink?.focus()
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeMenu()
+        button?.focus()
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const items = focusablesIn(pillRef.current)
+      if (!items.length) return
+
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [closeMenu, menuOpen])
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), [])
+
+  const pillStyle =
+    compactNav && shell
+      ? {
+          width: `${shell.width}px`,
+          height: `${shell.height}px`,
+          borderRadius: `${shell.radius}px`,
+        }
+      : undefined
 
   return (
     <>
+      {menuOpen ? (
+        <button
+          type="button"
+          className="nav__scrim"
+          aria-label="Close menu"
+          onClick={() => {
+            closeMenu()
+            menuBtnRef.current?.focus()
+          }}
+        />
+      ) : null}
+
       <header className="nav">
-        <div className="nav__pill">
-          <Link className="nav__brand" to="/" onClick={closeMenu} aria-label="Hackstreet Boys home">
-            <GridMark />
-            <span className="nav__name">Hackstreet</span>
-          </Link>
+        <div
+          ref={pillRef}
+          className={`nav__pill${menuOpen ? ' is-open' : ''}${closing ? ' is-closing' : ''}`}
+          style={pillStyle}
+        >
+          <div className="nav__bar" ref={barRef}>
+            <Link className="nav__brand" to="/" onClick={closeMenu} aria-label="Hackstreet Boys home">
+              <GridMark />
+              <span className="nav__name nav__name--brand">Hackstreet</span>
+              <span className="nav__name nav__name--place">{place}</span>
+            </Link>
 
-          <time className="nav__clock" dateTime={time}>
-            {time}
-          </time>
+            <nav className="nav__links" aria-label="Primary" ref={linksRef}>
+              <span
+                className={`nav__chip${chip.ready ? ' is-ready' : ''}`}
+                aria-hidden="true"
+                style={{
+                  width: `${chip.w}px`,
+                  transform: `translateX(${chip.x}px)`,
+                }}
+              />
+              {links.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === '/'}
+                  className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            </nav>
 
-          <nav className="nav__links" aria-label="Primary">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
+            <Link
+              className={`nav__cta${collaborateActive ? ' is-active' : ''}`}
+              to="/collaborate"
+              onClick={closeMenu}
+              aria-current={collaborateActive ? 'page' : undefined}
+            >
+              Collaborate
+            </Link>
 
-          <Link className="nav__cta" to="/collaborate" onClick={closeMenu}>
-            Collaborate
-          </Link>
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className="nav__menu-btn"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => {
+                if (menuOpen) {
+                  closeMenu()
+                  return
+                }
+                setClosing(false)
+                setMenuOpen(true)
+              }}
+            >
+              <span className={menuOpen ? 'is-open' : undefined} />
+            </button>
+          </div>
 
-          <button
-            type="button"
-            className="nav__menu-btn"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setMenuOpen((open) => !open)}
+          <div
+            id="mobile-menu"
+            ref={sheetRef}
+            className="nav__sheet"
+            aria-hidden={!menuOpen}
+            inert={!menuOpen ? true : undefined}
           >
-            <span className={menuOpen ? 'is-open' : undefined} />
-          </button>
+            <nav className="nav__sheet-nav" aria-label="Mobile">
+              {links.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === '/'}
+                  className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+                  onClick={closeMenu}
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+              <Link
+                className={`btn btn--gold nav__sheet-cta${collaborateActive ? ' is-active' : ''}`}
+                to="/collaborate"
+                onClick={closeMenu}
+                aria-current={collaborateActive ? 'page' : undefined}
+              >
+                Collaborate
+                <span className="arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+            </nav>
+          </div>
         </div>
       </header>
-
-      <div
-        id="mobile-menu"
-        className={`mobile-menu ${menuOpen ? 'is-open' : ''}`}
-        aria-hidden={!menuOpen}
-      >
-        <nav className="mobile-menu__nav" aria-label="Mobile">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === '/'}
-              className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-              onClick={closeMenu}
-            >
-              {link.label}
-            </NavLink>
-          ))}
-          <Link className="btn btn--gold mobile-menu__cta" to="/collaborate" onClick={closeMenu}>
-            Collaborate
-            <span className="arrow" aria-hidden="true">
-              ↗
-            </span>
-          </Link>
-        </nav>
-      </div>
     </>
   )
 }

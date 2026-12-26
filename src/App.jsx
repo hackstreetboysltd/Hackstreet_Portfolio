@@ -23,8 +23,11 @@ export default function App() {
       <SmoothScroll />
       <ScrollToTop />
       <div className="page">
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
         <Nav />
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />

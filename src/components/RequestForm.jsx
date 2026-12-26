@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import FilterSelect from './FilterSelect'
 
 export default function RequestForm({
   fields,
@@ -42,10 +43,11 @@ export default function RequestForm({
   return (
     <form className="request-form" onSubmit={handleSubmit}>
       {fields.map((field) => (
-        <label key={field.name} className="request-form__field">
-          <span>{field.label}</span>
+        <div key={field.name} className="request-form__field">
+          <label htmlFor={field.name}>{field.label}</label>
           {field.type === 'textarea' ? (
             <textarea
+              id={field.name}
               name={field.name}
               required={field.required !== false}
               rows={field.rows || 4}
@@ -53,21 +55,17 @@ export default function RequestForm({
               onChange={(event) => update(field.name, event.target.value)}
             />
           ) : field.type === 'select' ? (
-            <select
+            <FilterSelect
+              id={field.name}
               name={field.name}
+              options={field.options}
               required={field.required !== false}
               value={values[field.name]}
-              onChange={(event) => update(field.name, event.target.value)}
-            >
-              <option value="">Choose one</option>
-              {field.options.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+              onChange={(next) => update(field.name, next)}
+            />
           ) : (
             <input
+              id={field.name}
               type={field.type || 'text'}
               name={field.name}
               required={field.required !== false}
@@ -76,7 +74,7 @@ export default function RequestForm({
               autoComplete={field.autoComplete}
             />
           )}
-        </label>
+        </div>
       ))}
       {error ? (
         <p className="form-error" role="alert">

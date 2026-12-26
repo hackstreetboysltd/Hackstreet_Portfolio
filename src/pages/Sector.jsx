@@ -59,15 +59,11 @@ export default function Sector() {
                   key={suite.slug}
                   className={`app-card${index === stageIndex ? ' is-active' : ''}`}
                   to={`/products/${suite.slug}`}
-                  aria-label={suite.name}
-                  style={{
-                    '--hue-a': suite.cardHue[0],
-                    '--hue-b': suite.cardHue[1],
-                  }}
                   onPointerEnter={() => setActive(index)}
                   onFocus={() => setActive(index)}
                 >
                   <img className="app-logo" src={suite.logo} alt="" />
+                  <span className="app-card__name">{suite.name}</span>
                 </Link>
               ))}
             </div>

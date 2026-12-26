@@ -12,10 +12,6 @@ export default function Footer() {
           <Link to="/products">Products</Link>
           <Link to="/about">About us</Link>
           <Link to="/collaborate">Collaborate</Link>
-          <Link to="/">
-            <span className="footer__top-full">Back to top ↑</span>
-            <span className="footer__top-short">Top ↑</span>
-          </Link>
         </nav>
       </div>
       <div className="footer__bottom">
