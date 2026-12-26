@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { getSector, getSuite } from '../data/suites'
-import { getHomeChapter, subscribeHomeChapter } from '../lib/homeChapter'
 import { getLenis, prefersReducedMotion } from '../lib/motion'
 
 const links = [
@@ -10,7 +9,7 @@ const links = [
   { to: '/about', label: 'About' },
 ]
 
-const COMPACT_QUERY = '(max-width: 820px)'
+const COMPACT_QUERY = '(max-width: 599px)'
 const CLOSE_MS = 250
 
 function GridMark() {
@@ -21,10 +20,6 @@ function GridMark() {
       ))}
     </span>
   )
-}
-
-function useHomeChapter() {
-  return useSyncExternalStore(subscribeHomeChapter, getHomeChapter, () => null)
 }
 
 function useCompactNav() {
@@ -42,8 +37,8 @@ function useCompactNav() {
   return compact
 }
 
-function placeLabel(pathname, homeChapter) {
-  if (pathname === '/') return homeChapter || 'Hackstreet'
+function placeLabel(pathname) {
+  if (pathname === '/') return 'Hackstreet'
   if (pathname === '/products') return 'Products'
   if (pathname === '/about') return 'About'
   if (pathname === '/collaborate') return 'Collaborate'
@@ -70,7 +65,6 @@ export default function Nav() {
   const [shell, setShell] = useState(null)
   const [chip, setChip] = useState({ x: 0, w: 0, ready: false })
   const location = useLocation()
-  const homeChapter = useHomeChapter()
   const compactNav = useCompactNav()
   const reduceMotion = prefersReducedMotion()
   const pillRef = useRef(null)
@@ -79,7 +73,7 @@ export default function Nav() {
   const linksRef = useRef(null)
   const menuBtnRef = useRef(null)
   const closeTimer = useRef(0)
-  const place = placeLabel(location.pathname, homeChapter)
+  const place = placeLabel(location.pathname)
   const collaborateActive = location.pathname === '/collaborate'
 
   const closeMenu = useCallback(() => {

@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Waves from '../components/Waves'
 import PhotoStage from '../components/PhotoStage'
 import { homeSectors, sectors } from '../data/suites'
-import { setHomeChapter } from '../lib/homeChapter'
 import { prefersReducedMotion } from '../lib/motion'
 import useNearestChapter from '../lib/useNearestChapter'
 
@@ -238,16 +237,6 @@ export default function Home() {
   const chapter = reduceMotion ? reducedChapter : null
   const onShelf = reduceMotion ? chapter === 4 : stageIndex === SECTOR_STAGE_START
 
-  useEffect(() => {
-    const labels = ['Software exists', 'People need it', 'The channel']
-    if (reduceMotion) {
-      setHomeChapter(reducedChapter >= 1 && reducedChapter <= 3 ? labels[reducedChapter - 1] : null)
-    } else {
-      setHomeChapter(stageIndex >= 1 && stageIndex <= 3 ? labels[stageIndex - 1] : null)
-    }
-  }, [reduceMotion, reducedChapter, stageIndex])
-
-  useEffect(() => () => setHomeChapter(null), [])
   const photoActive =
     sectorFocus != null
       ? SECTOR_STAGE_START + sectorFocus
