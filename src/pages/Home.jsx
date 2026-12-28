@@ -42,43 +42,21 @@ function applyPhotoScale(from, to, progress) {
 
 const frames = [
   {
-    kicker: 'Software exists',
-    title: 'Working systems are already being built.',
-    copy: 'SACCOs, clinics, markets, classrooms, and crews already have software that can run the work.',
-    foot: 'SACCOs · Clinics · Markets · Classrooms · Crews',
+    title: 'Get your time back.',
+    copy: 'Let software handle the daily admin.',
     image: { src: '/images/home-software.jpg', alt: 'A laptop, notebook, and pen on a wooden desk' },
   },
   {
-    kicker: 'People need it',
-    title: 'The people who need that software still miss it.',
-    copy: 'Budget, reach, and hassle keep useful systems away from the people they were made for.',
-    foot: 'Budget · Reach · Hassle',
+    title: 'Made for how you work.',
+    copy: 'Tools for finance, health, trade, schools, and events.',
     image: { src: '/images/home-people.jpg', alt: 'Open market stalls with clothes and bags' },
   },
   {
-    kicker: 'The channel',
-    title: 'Hackstreet sits where software meets those people.',
-    copy: 'We make it easier for software to find its users, and for that value to be shared.',
+    title: 'A tech partner in your corner.',
+    copy: 'Buy ready software or build the next one with us.',
     image: { src: '/images/home-channel.jpg', alt: 'A wet Nairobi road at night' },
   },
 ]
-
-function ChannelFoot({ frame }) {
-  if (frame.foot) {
-    return <p className="channel__foot">{frame.foot}</p>
-  }
-
-  return (
-    <div className="channel__foot channel__foot--actions">
-      <Link className="text-link" to="/products">
-        See the software
-      </Link>
-      <Link className="text-link" to="/collaborate">
-        Request a collaboration
-      </Link>
-    </div>
-  )
-}
 
 const catalogSectors = homeSectors()
 
@@ -320,60 +298,25 @@ export default function Home() {
         ref={storyRef}
       >
         <div className="channel__pin" ref={pinRef}>
-          <div className="channel__path">
-            <div className="channel__rail" aria-hidden="true">
-              <span
-                className="channel__rail-fill"
-                style={{ transform: `scaleY(${stacked ? 1 : progress})` }}
-              />
-              <span
-                className="channel__rail-dot"
-                style={{
-                  top: `${Math.min(96, Math.max(4, (stacked ? 1 : progress) * 100))}%`,
-                }}
-              />
-            </div>
-            <ol className="channel__names">
-              {frames.map((item, index) => {
-                const top =
-                  frames.length === 1 ? 0 : (index / (frames.length - 1)) * 100
-                const active = stacked || index === frameIndex
-                return (
-                  <li
-                    key={item.kicker}
-                    className={`channel__suite${active ? ' is-active' : ''}`}
-                    style={{ top: `${top}%` }}
-                  >
-                    {item.kicker}
-                  </li>
-                )
-              })}
-            </ol>
-          </div>
-
           {stacked ? (
             <div className="channel__copy channel__copy--static">
               {frames.map((item, index) => (
                 <article
-                  key={item.kicker}
+                  key={item.title}
                   data-home-step
                   className={chapter === index + 1 ? 'is-active' : undefined}
                 >
-                  <p className="label">{item.kicker}</p>
                   <h2>{item.title}</h2>
                   <p>{item.copy}</p>
-                  <ChannelFoot frame={item} />
                 </article>
               ))}
             </div>
           ) : (
             <div className="channel__copy">
               <div className="channel__copy-main">
-                <p className="label">{frame.kicker}</p>
                 <h2>{frame.title}</h2>
                 <p>{frame.copy}</p>
               </div>
-              <ChannelFoot frame={frame} />
             </div>
           )}
         </div>
@@ -381,8 +324,7 @@ export default function Home() {
 
       <section className="sector-shelf" data-home-step>
         <div className="sector-shelf__head">
-          <p className="label">Software by sector</p>
-          <h2>Choose the work you need to run.</h2>
+          <h2 className="label">Software by sector</h2>
         </div>
         <div className="sector-grid sector-shelf__grid">
           {catalogSectors.map((item, index) => (
