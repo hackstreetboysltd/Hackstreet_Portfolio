@@ -4,7 +4,8 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Waves from '../components/Waves'
 import PhotoStage from '../components/PhotoStage'
-import { homeSectors, sectors } from '../data/suites'
+import SectorCard from '../components/SectorCard'
+import { homeSectors, sectors, suitesInSector } from '../data/suites'
 import { prefersReducedMotion } from '../lib/motion'
 import useNearestChapter from '../lib/useNearestChapter'
 
@@ -17,6 +18,21 @@ const GALLERY_SCALE_TO = 1.52
 const CLOSE_SCALE_TO = 1.62
 const SECTOR_STAGE_START = 4
 const CLOSE_STAGE = SECTOR_STAGE_START + sectors.length
+const COMPACT_QUERY = '(max-width: 599px)'
+
+function useCompact() {
+  const [compact, setCompact] = useState(() => window.matchMedia(COMPACT_QUERY).matches)
+
+  useEffect(() => {
+    const media = window.matchMedia(COMPACT_QUERY)
+    const onChange = () => setCompact(media.matches)
+    onChange()
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  return compact
+}
 
 function applyPhotoScale(from, to, progress) {
   const next = from + progress * (to - from)
@@ -83,7 +99,9 @@ export default function Home() {
   const [heroScale, setHeroScale] = useState(HERO_SCALE_FROM)
   const [sectorFocus, setSectorFocus] = useState(null)
   const reduceMotion = useMemo(() => prefersReducedMotion(), [])
-  const reducedChapter = useNearestChapter(reduceMotion ? '[data-home-step]' : '')
+  const compact = useCompact()
+  const stacked = reduceMotion || compact
+  const nearestChapter = useNearestChapter(stacked ? '[data-home-step]' : '')
 
   useLayoutEffect(() => {
     const scale = reduceMotion ? 1 : HERO_SCALE_FROM
@@ -157,28 +175,40 @@ export default function Home() {
         },
       })
 
-      ScrollTrigger.create({
-        trigger: story,
-        start: 'top top',
-        end: 'bottom top',
-        onEnter: () => setStageIndex(1),
-        onEnterBack: () => setStageIndex(1),
-        onLeaveBack: () => setStageIndex(0),
-      })
+      if (stacked) {
+        ScrollTrigger.create({
+          trigger: story,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.4,
+          onUpdate: (self) => {
+            setHeroScale(applyPhotoScale(HERO_SCALE_TO, CHANNEL_SCALE_TO, self.progress))
+          },
+        })
+      } else {
+        ScrollTrigger.create({
+          trigger: story,
+          start: 'top top',
+          end: 'bottom top',
+          onEnter: () => setStageIndex(1),
+          onEnterBack: () => setStageIndex(1),
+          onLeaveBack: () => setStageIndex(0),
+        })
 
-      ScrollTrigger.create({
-        trigger: story,
-        start: 'top top',
-        end: 'bottom bottom',
-        pin,
-        scrub: 0.4,
-        onUpdate: (self) => {
-          setProgress(self.progress)
-          const next = Math.min(frames.length - 1, Math.floor(self.progress * frames.length))
-          setStageIndex(next + 1)
-          setHeroScale(applyPhotoScale(HERO_SCALE_TO, CHANNEL_SCALE_TO, self.progress))
-        },
-      })
+        ScrollTrigger.create({
+          trigger: story,
+          start: 'top top',
+          end: 'bottom bottom',
+          pin,
+          scrub: 0.4,
+          onUpdate: (self) => {
+            setProgress(self.progress)
+            const next = Math.min(frames.length - 1, Math.floor(self.progress * frames.length))
+            setStageIndex(next + 1)
+            setHeroScale(applyPhotoScale(HERO_SCALE_TO, CHANNEL_SCALE_TO, self.progress))
+          },
+        })
+      }
 
       ScrollTrigger.create({
         trigger: landing,
@@ -230,19 +260,19 @@ export default function Home() {
       document.documentElement.style.removeProperty('--hero-scale')
       document.documentElement.style.removeProperty('--hero-dim')
     }
-  }, [reduceMotion])
+  }, [reduceMotion, stacked])
 
   const frameIndex = Math.min(frames.length - 1, Math.floor(progress * frames.length))
   const frame = frames[frameIndex]
-  const chapter = reduceMotion ? reducedChapter : null
-  const onShelf = reduceMotion ? chapter === 4 : stageIndex === SECTOR_STAGE_START
+  const chapter = stacked ? nearestChapter : null
+  const onShelf = stacked ? chapter === 4 : stageIndex === SECTOR_STAGE_START
 
   const photoActive =
     sectorFocus != null
       ? SECTOR_STAGE_START + sectorFocus
       : onShelf
         ? SECTOR_STAGE_START
-        : reduceMotion
+        : stacked
           ? chapter <= 3
             ? chapter
             : CLOSE_STAGE
@@ -285,7 +315,7 @@ export default function Home() {
       </section>
 
       <section
-        className={`channel${reduceMotion ? ' is-static' : ''}`}
+        className={`channel${stacked ? ' is-static' : ''}`}
         id="channel"
         ref={storyRef}
       >
@@ -294,12 +324,12 @@ export default function Home() {
             <div className="channel__rail" aria-hidden="true">
               <span
                 className="channel__rail-fill"
-                style={{ transform: `scaleY(${reduceMotion ? 1 : progress})` }}
+                style={{ transform: `scaleY(${stacked ? 1 : progress})` }}
               />
               <span
                 className="channel__rail-dot"
                 style={{
-                  top: `${Math.min(96, Math.max(4, (reduceMotion ? 1 : progress) * 100))}%`,
+                  top: `${Math.min(96, Math.max(4, (stacked ? 1 : progress) * 100))}%`,
                 }}
               />
             </div>
@@ -307,7 +337,7 @@ export default function Home() {
               {frames.map((item, index) => {
                 const top =
                   frames.length === 1 ? 0 : (index / (frames.length - 1)) * 100
-                const active = reduceMotion || index === frameIndex
+                const active = stacked || index === frameIndex
                 return (
                   <li
                     key={item.kicker}
@@ -321,13 +351,13 @@ export default function Home() {
             </ol>
           </div>
 
-          {reduceMotion ? (
+          {stacked ? (
             <div className="channel__copy channel__copy--static">
               {frames.map((item, index) => (
                 <article
                   key={item.kicker}
                   data-home-step
-                  className={reducedChapter === index + 1 ? 'is-active' : undefined}
+                  className={chapter === index + 1 ? 'is-active' : undefined}
                 >
                   <p className="label">{item.kicker}</p>
                   <h2>{item.title}</h2>
@@ -354,29 +384,19 @@ export default function Home() {
           <p className="label">Software by sector</p>
           <h2>Choose the work you need to run.</h2>
         </div>
-        <div className="sector-shelf__grid">
+        <div className="sector-grid sector-shelf__grid">
           {catalogSectors.map((item, index) => (
-            <Link
+            <SectorCard
               key={item.sector}
-              className={`sector-plate${sectorFocus === index ? ' is-active' : ''}`}
-              to={item.path}
+              sector={item.sector}
+              items={suitesInSector(item.sector)}
+              active={sectorFocus === index}
+              heading="h3"
               onPointerEnter={() => setSectorFocus(index)}
               onPointerLeave={() => setSectorFocus(null)}
               onFocus={() => setSectorFocus(index)}
               onBlur={() => setSectorFocus(null)}
-            >
-              <span className="sector-plate__media">
-                <img src={item.cover.src} alt={item.cover.alt} />
-              </span>
-              <span className="sector-plate__shade" />
-              <span className="sector-plate__copy">
-                <p className="label">
-                  {item.count} {item.count === 1 ? 'app' : 'apps'}
-                </p>
-                <h3>{item.sector}</h3>
-                <p>{item.blurb}</p>
-              </span>
-            </Link>
+            />
           ))}
         </div>
         <Link className="text-link" to="/products">

@@ -12,13 +12,11 @@ const links = [
 const COMPACT_QUERY = '(max-width: 599px)'
 const CLOSE_MS = 250
 
-function GridMark() {
+function HomeIcon() {
   return (
-    <span className="nav__mark" aria-hidden="true">
-      {Array.from({ length: 9 }, (_, index) => (
-        <span key={index} />
-      ))}
-    </span>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+    </svg>
   )
 }
 
@@ -55,7 +53,7 @@ function placeLabel(pathname) {
 function focusablesIn(root) {
   if (!root) return []
   return [...root.querySelectorAll('a[href], button:not([disabled])')].filter(
-    (node) => !node.hasAttribute('inert') && node.tabIndex !== -1,
+    (node) => !node.hasAttribute('inert') && node.tabIndex !== -1 && node.getClientRects().length > 0,
   )
 }
 
@@ -75,6 +73,7 @@ export default function Nav() {
   const closeTimer = useRef(0)
   const place = placeLabel(location.pathname)
   const collaborateActive = location.pathname === '/collaborate'
+  const onHome = location.pathname === '/'
 
   const closeMenu = useCallback(() => {
     setMenuOpen((open) => {
@@ -262,11 +261,22 @@ export default function Nav() {
           style={pillStyle}
         >
           <div className="nav__bar" ref={barRef}>
-            <Link className="nav__brand" to="/" onClick={closeMenu} aria-label="Hackstreet Boys home">
-              <GridMark />
-              <span className="nav__name nav__name--brand">Hackstreet</span>
+            <div className={`nav__brand${onHome ? ' is-home' : ''}`}>
+              {onHome ? null : (
+                <Link className="nav__home" to="/" onClick={closeMenu} aria-label="Home">
+                  <HomeIcon />
+                </Link>
+              )}
+              <Link
+                className="nav__name nav__name--brand"
+                to="/"
+                onClick={closeMenu}
+                aria-label="Hackstreet Boys home"
+              >
+                Hackstreet
+              </Link>
               <span className="nav__name nav__name--place">{place}</span>
-            </Link>
+            </div>
 
             <nav className="nav__links" aria-label="Primary" ref={linksRef}>
               <span
