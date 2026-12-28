@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import CatalogSearch from '../components/CatalogSearch'
 import PhotoStage from '../components/PhotoStage'
 import { getSector, sectorPhotos, suitesInSector } from '../data/suites'
 import { matchesQuery } from '../lib/catalogSearch'
@@ -35,23 +36,15 @@ export default function Sector() {
     <>
       <PhotoStage images={images} active={stageIndex} />
       <section className="page-panel products-stage sector-stage">
-        <header className="page-panel__intro">
-          <h1>{sector}</h1>
-        </header>
         <div className="catalog">
-          <label className="catalog-search">
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-                setActive(0)
-              }}
-              placeholder={`Search ${sector.toLowerCase()}`}
-              aria-label={`Search ${sector.toLowerCase()}`}
-              autoComplete="off"
-            />
-          </label>
+          <CatalogSearch
+            value={query}
+            onChange={(next) => {
+              setQuery(next)
+              setActive(0)
+            }}
+            label={`Search ${sector.toLowerCase()}`}
+          />
           {apps.length ? (
             <div className="app-grid">
               {apps.map((suite, index) => (

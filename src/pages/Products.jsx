@@ -1,10 +1,26 @@
 import { useMemo, useState } from 'react'
+import CatalogSearch from '../components/CatalogSearch'
 import PhotoStage from '../components/PhotoStage'
+import RequestForm from '../components/RequestForm'
 import SectorCard from '../components/SectorCard'
 import { sectorPhotos, sectors, suites } from '../data/suites'
+import { sendCollabRequest } from '../lib/email'
 import { matchesQuery } from '../lib/catalogSearch'
 
+const TABS = [
+  { id: 'custom', label: 'Custom software' },
+  { id: 'shelf', label: 'Off-the-shelf' },
+]
+
+const customServices = ['Custom software', 'Product build', 'Rollout and support']
+
+const customStageImage = {
+  src: '/images/collaborate.jpg',
+  alt: 'A laptop open on a table in an empty office lounge',
+}
+
 export default function Products() {
+  const [tab, setTab] = useState('custom')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
 
@@ -19,58 +35,122 @@ export default function Products() {
       .filter((group) => group.items.length)
   }, [query])
 
-  const images = (groups.length ? groups : [{ photos: sectorPhotos(sectors[0]) }]).map(
+  const shelfImages = (groups.length ? groups : [{ photos: sectorPhotos(sectors[0]) }]).map(
     (group) => group.photos[0],
   )
   const stageIndex = groups.length ? Math.min(active, groups.length - 1) : 0
+  const stageImages = tab === 'custom' ? [customStageImage] : shelfImages
+  const stageActive = tab === 'custom' ? 0 : stageIndex
 
   return (
     <>
-      <PhotoStage images={images} active={stageIndex} />
+      <PhotoStage images={stageImages} active={stageActive} />
       <section className="page-panel products-stage sectors-stage">
-        <header className="page-panel__intro">
-          <p className="label">Digital softwares</p>
-        </header>
         <div className="catalog">
-          <label className="catalog-search">
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-                setActive(0)
-              }}
-              placeholder="Search by name, work, sector, or any keyword"
-              aria-label="Find software"
-              autoComplete="off"
-            />
-          </label>
-          {groups.length ? (
-            <div className="sector-grid">
-              {groups.map((group, index) => (
-                <SectorCard
-                  key={group.sector}
-                  sector={group.sector}
-                  items={group.items}
-                  active={index === stageIndex}
-                  onPointerEnter={() => setActive(index)}
-                  onFocus={() => setActive(index)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="catalog-empty">
-              <p>No software matches that search.</p>
+          <div className="catalog-tabs" role="tablist" aria-label="Product type">
+            {TABS.map(({ id, label }) => (
               <button
-                className="btn btn--outline"
+                key={id}
                 type="button"
+                role="tab"
+                id={`products-tab-${id}`}
+                className={tab === id ? 'is-active' : undefined}
+                aria-selected={tab === id}
+                aria-controls={`products-panel-${id}`}
                 onClick={() => {
+                  setTab(id)
                   setQuery('')
                   setActive(0)
                 }}
               >
-                Clear search
+                {label}
               </button>
+            ))}
+          </div>
+
+          {tab === 'shelf' ? (
+            <div
+              id="products-panel-shelf"
+              role="tabpanel"
+              aria-labelledby="products-tab-shelf"
+              className="catalog-tabpanel"
+            >
+              <CatalogSearch
+                value={query}
+                onChange={(next) => {
+                  setQuery(next)
+                  setActive(0)
+                }}
+                label="Find software"
+              />
+              {groups.length ? (
+                <div className="sector-grid">
+                  {groups.map((group, index) => (
+                    <SectorCard
+                      key={group.sector}
+                      sector={group.sector}
+                      items={group.items}
+                      active={index === stageIndex}
+                      onPointerEnter={() => setActive(index)}
+                      onFocus={() => setActive(index)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="catalog-empty">
+                  <p>No software matches that search.</p>
+                  <button
+                    className="btn btn--outline"
+                    type="button"
+                    onClick={() => {
+                      setQuery('')
+                      setActive(0)
+                    }}
+                  >
+                    Clear search
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div
+              id="products-panel-custom"
+              role="tabpanel"
+              aria-labelledby="products-tab-custom"
+              className="catalog-tabpanel collab-page catalog-custom"
+            >
+              <div>
+                <h1>Build what your team needs.</h1>
+                <p>
+                  Tell us what you want built, rolled out, or supported. We read every request and
+                  reply from the company inbox.
+                </p>
+              </div>
+              <RequestForm
+                submitLabel="Send request"
+                busyLabel="Sending…"
+                successLabel="Request sent."
+                onSubmit={(values) =>
+                  sendCollabRequest({
+                    intent: 'A service we can build',
+                    target: values.target,
+                    name: values.name,
+                    email: values.email,
+                    message: values.message,
+                  })
+                }
+                fields={[
+                  {
+                    name: 'target',
+                    label: 'Service',
+                    type: 'select',
+                    options: customServices,
+                  },
+                  { name: 'name', label: 'Your name', autoComplete: 'name' },
+                  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+                  { name: 'message', label: 'What should we know?', type: 'textarea' },
+                ]}
+              />
             </div>
           )}
         </div>

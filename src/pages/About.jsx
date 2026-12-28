@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
 import PhotoStage from '../components/PhotoStage'
 
 const chapters = [
@@ -53,9 +52,7 @@ export default function About() {
       <section className="page-panel about-page about-essay reveal" ref={pageRef}>
         <div className="about-essay__inner">
           <header className="about-essay__head">
-            <p className="label">About us</p>
-            <h1>Software finds people.</h1>
-            <p className="about-essay__company">Hackstreet Boys Limited</p>
+            <h1 className="label">About Hackstreet Boys Limited</h1>
           </header>
 
           <p className="about-essay__lede">
@@ -69,15 +66,6 @@ export default function About() {
               <p>{chapter.copy}</p>
             </article>
           ))}
-
-          <div className="about-essay__actions">
-            <Link className="text-link" to="/products">
-              See the software
-            </Link>
-            <Link className="text-link" to="/collaborate">
-              Request a collaboration
-            </Link>
-          </div>
         </div>
       </section>
     </>

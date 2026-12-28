@@ -685,28 +685,22 @@ textarea:focus-visible {
   margin-bottom: 1.75rem;
 }
 
-.about-essay h1 {
-  max-width: 12ch;
-  margin-bottom: 0.7rem;
-}
-
-.about-essay__company {
-  margin: 0;
-  color: var(--gold);
+.about-essay h1.label {
+  margin: 0 0 0.85rem;
+  max-width: none;
   font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  color: var(--gold);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .about-essay p {
   max-width: none;
   color: var(--cream-text);
-}
-
-.about-essay .label,
-.about-essay .about-essay__company {
-  color: var(--gold);
 }
 
 .about-essay__lede {
@@ -735,15 +729,6 @@ textarea:focus-visible {
   margin: 0;
   font-size: 1.05rem;
   line-height: 1.65;
-}
-
-.about-essay__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem 1.5rem;
-  margin-top: 2.4rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid rgba(245, 244, 238, 0.14);
 }
 
 .about-page.reveal h1,
@@ -1538,11 +1523,6 @@ textarea:focus-visible {
   margin: 0 0 1.5rem;
 }
 
-.sector-shelf .text-link {
-  display: inline-flex;
-  margin-top: 0.35rem;
-}
-
 .suite-card__copy {
   display: flex;
   flex: 1;
@@ -1617,19 +1597,9 @@ textarea:focus-visible {
   margin-top: 2.5rem;
 }
 
-.sector-stage .page-panel__intro h1 {
-  margin: 0;
-  text-align: center;
-}
-
-.sectors-stage .page-panel__intro .label {
-  margin: 0 auto;
-  text-align: center;
-}
-
 .sectors-stage .catalog,
 .sector-stage .catalog {
-  margin-top: 1.6rem;
+  margin-top: 0;
 }
 
 .sector-grid,
@@ -1924,6 +1894,68 @@ textarea:focus-visible {
   transform: translateY(-2px);
 }
 
+@media (min-width: 600px) {
+  .sectors-stage .sector-grid,
+  .app-grid {
+    grid-template-columns: repeat(3, 150px);
+    justify-content: center;
+    gap: 0.85rem;
+  }
+
+  .sectors-stage .sector-grid .sector-tile {
+    width: 150px;
+    border-radius: 1rem;
+  }
+
+  .sectors-stage .sector-grid .sector-tile__surface {
+    width: 150px;
+    height: 150px;
+    border-radius: 1rem;
+  }
+
+  .sectors-stage .sector-grid .sector-tile__name {
+    font-size: clamp(0.58rem, 9cqw, 0.7rem);
+  }
+
+  .sectors-stage .sector-grid .sector-tile__foot {
+    gap: 4px;
+    padding: 4px 5px 5px;
+  }
+
+  .sectors-stage .sector-grid .sector-tile__icon {
+    width: 14px;
+    height: 14px;
+    margin-left: -3px;
+    border-width: 1px;
+  }
+
+  .sectors-stage .sector-grid .sector-tile:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+
+  .app-grid .app-card {
+    width: 150px;
+    height: 150px;
+    gap: 0.35rem;
+    padding: 0.45rem 0.35rem;
+    border-radius: 1rem;
+  }
+
+  .app-grid .app-card .app-logo {
+    width: 58px;
+    height: 58px;
+  }
+
+  .app-grid .app-card__name {
+    font-size: 0.62rem;
+  }
+
+  /* Center a single card on the last row (e.g. four apps → 3 + 1). */
+  .app-grid .app-card:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+}
+
 @media (max-width: 599px) {
   .sector-grid,
   .sector-stage .app-grid {
@@ -1951,14 +1983,95 @@ textarea:focus-visible {
   }
 }
 
+.catalog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.28rem;
+  border: 1px solid rgba(245, 244, 238, 0.14);
+  border-radius: var(--radius-pill);
+  background: rgba(11, 34, 75, 0.5);
+}
+
+.catalog-tabs button {
+  min-height: 2.15rem;
+  padding: 0 0.95rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--cream-text);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.catalog-tabs button:hover {
+  color: #fff;
+}
+
+.catalog-tabs button.is-active {
+  background: var(--gold-btn);
+  color: #1b170d;
+}
+
+.catalog-tabs button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.catalog-tabpanel {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.catalog-custom {
+  margin-top: 0.35rem;
+}
+
+.catalog-custom h1 {
+  margin: 0 0 0.85rem;
+}
+
+.catalog-custom p {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--cream-text);
+  line-height: 1.65;
+}
+
 .catalog-search {
+  position: relative;
   display: grid;
   gap: 0.55rem;
 }
 
+.catalog-search__icon {
+  position: absolute;
+  top: 50%;
+  left: 0.95rem;
+  z-index: 1;
+  width: 1.15rem;
+  height: 1.15rem;
+  transform: translateY(-50%);
+  color: rgba(245, 244, 238, 0.6);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 .catalog-search input {
   width: 100%;
-  padding: 0.85rem 0.95rem;
+  padding: 0.85rem 0.95rem 0.85rem 2.7rem;
   border: 1px solid rgba(245, 244, 238, 0.18);
   border-radius: 0.8rem;
   background: rgba(11, 34, 75, 0.55);

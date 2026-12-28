@@ -72,7 +72,6 @@ export default function Nav() {
   const menuBtnRef = useRef(null)
   const closeTimer = useRef(0)
   const place = placeLabel(location.pathname)
-  const collaborateActive = location.pathname === '/collaborate'
   const onHome = location.pathname === '/'
 
   const closeMenu = useCallback(() => {
@@ -299,15 +298,6 @@ export default function Nav() {
               ))}
             </nav>
 
-            <Link
-              className={`nav__cta${collaborateActive ? ' is-active' : ''}`}
-              to="/collaborate"
-              onClick={closeMenu}
-              aria-current={collaborateActive ? 'page' : undefined}
-            >
-              Collaborate
-            </Link>
-
             <button
               ref={menuBtnRef}
               type="button"
@@ -347,17 +337,6 @@ export default function Nav() {
                   {link.label}
                 </NavLink>
               ))}
-              <Link
-                className={`btn btn--gold nav__sheet-cta${collaborateActive ? ' is-active' : ''}`}
-                to="/collaborate"
-                onClick={closeMenu}
-                aria-current={collaborateActive ? 'page' : undefined}
-              >
-                Collaborate
-                <span className="arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </Link>
             </nav>
           </div>
         </div>

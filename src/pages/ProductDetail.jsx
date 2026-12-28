@@ -6,7 +6,6 @@ import Icon from '../components/app-detail/Icon'
 import StarRow from '../components/app-detail/StarRow'
 import SuccessCheck from '../components/app-detail/SuccessCheck'
 import MediaGallery from '../components/app-detail/MediaGallery'
-import DetailDock from '../components/app-detail/DetailDock'
 import '../components/app-detail/app-detail.css'
 import { getSuite, sectorPath, suites } from '../data/suites'
 import { companyEmail, sendBuyRequest } from '../lib/email'
@@ -616,8 +615,6 @@ function AppDetail({ suite }) {
           </div>
         ) : null}
       </div>
-
-      <DetailDock sector={suite.sector} />
 
       {modal === 'buy' ? (
         <Modal

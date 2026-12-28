@@ -324,7 +324,7 @@ export default function Home() {
 
       <section className="sector-shelf" data-home-step>
         <div className="sector-shelf__head">
-          <h2 className="label">Software by sector</h2>
+          <h2 className="label">Our softwares by sector</h2>
         </div>
         <div className="sector-grid sector-shelf__grid">
           {catalogSectors.map((item, index) => (
@@ -341,8 +341,8 @@ export default function Home() {
             />
           ))}
         </div>
-        <Link className="text-link" to="/products">
-          See all sectors ↗
+        <Link className="btn btn--outline" to="/products">
+          See all sectors
         </Link>
       </section>
 
