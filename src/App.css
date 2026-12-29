@@ -146,8 +146,24 @@
 }
 
 .nav__links a:hover,
-.footer__links a:hover {
+.footer__links a:hover,
+.nav__links a.is-active {
   color: var(--gold);
+}
+
+.page--inner {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy-deep);
+}
+
+.page--inner .page__main {
+  flex: 1 0 auto;
+}
+
+.page--inner .nav {
+  background: var(--navy-deep);
 }
 
 .nav__talk {
@@ -1259,6 +1275,14 @@
     font-size: 1.25rem;
     font-weight: 500;
     color: var(--cream-text);
+  }
+
+  .mobile-menu__nav > a.is-active {
+    color: var(--gold);
+  }
+
+  .page--inner .page__main {
+    padding-top: var(--nav-h);
   }
 
   .mobile-menu__cta {
