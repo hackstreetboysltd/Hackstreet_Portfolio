@@ -4,7 +4,6 @@ import { getSector, getSuite } from '../data/suites'
 import { getLenis, prefersReducedMotion } from '../lib/motion'
 
 const links = [
-  { to: '/', label: 'Home' },
   { to: '/products', label: 'Products' },
   { to: '/about', label: 'About' },
 ]
@@ -290,7 +289,6 @@ export default function Nav() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  end={link.to === '/'}
                   className={({ isActive }) => (isActive ? 'is-active' : undefined)}
                 >
                   {link.label}
@@ -330,7 +328,6 @@ export default function Nav() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  end={link.to === '/'}
                   className={({ isActive }) => (isActive ? 'is-active' : undefined)}
                   onClick={closeMenu}
                 >

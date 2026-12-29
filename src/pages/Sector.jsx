@@ -2,19 +2,21 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CatalogSearch from '../components/CatalogSearch'
 import PhotoStage from '../components/PhotoStage'
-import { getSector, sectorPhotos, suitesInSector } from '../data/suites'
+import { getSector, sectorPhotos } from '../data/suites'
 import { matchesQuery } from '../lib/catalogSearch'
+import { useApps } from '../hooks/useApps'
 
 export default function Sector() {
   const { sector: sectorSlug } = useParams()
   const sector = getSector(sectorSlug)
+  const { apps: catalog } = useApps()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
 
   const apps = useMemo(() => {
     if (!sector) return []
-    return suitesInSector(sector).filter((suite) => matchesQuery(suite, query))
-  }, [query, sector])
+    return catalog.filter((suite) => suite.sector === sector && matchesQuery(suite, query))
+  }, [query, sector, catalog])
 
   if (!sector) {
     return (

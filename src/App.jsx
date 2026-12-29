@@ -10,6 +10,13 @@ import Sector from './pages/Sector'
 import ProductDetail from './pages/ProductDetail'
 import About from './pages/About'
 import Collaborate from './pages/Collaborate'
+import Auth from './pages/Auth'
+import AuthGoogle from './pages/AuthGoogle'
+import AdminLayout from './pages/admin/AdminLayout'
+import AppsList from './pages/admin/AppsList'
+import AppEditor from './pages/admin/AppEditor'
+import PaymentsList from './pages/admin/PaymentsList'
+import { SessionProvider } from './context/SessionContext'
 import { startSmoothScroll } from './lib/motion'
 
 function SmoothScroll() {
@@ -32,6 +39,14 @@ function PageShell() {
           <Route path="/products/:slug" element={<ProductDetail />} />
           <Route path="/about" element={<About />} />
           <Route path="/collaborate" element={<Collaborate />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/auth/google" element={<AuthGoogle />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AppsList />} />
+            <Route path="apps" element={<AppsList />} />
+            <Route path="apps/:id" element={<AppEditor />} />
+            <Route path="payments" element={<PaymentsList />} />
+          </Route>
         </Routes>
       </main>
       <Footer />
@@ -42,9 +57,11 @@ function PageShell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <SmoothScroll />
-      <ScrollToTop />
-      <PageShell />
+      <SessionProvider>
+        <SmoothScroll />
+        <ScrollToTop />
+        <PageShell />
+      </SessionProvider>
     </BrowserRouter>
   )
 }

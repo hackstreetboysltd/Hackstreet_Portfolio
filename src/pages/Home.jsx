@@ -5,7 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Waves from '../components/Waves'
 import PhotoStage from '../components/PhotoStage'
 import SectorCard from '../components/SectorCard'
-import { homeSectors, sectors, suitesInSector } from '../data/suites'
+import { homeSectors, sectors } from '../data/suites'
+import { useApps } from '../hooks/useApps'
 import { prefersReducedMotion } from '../lib/motion'
 import useNearestChapter from '../lib/useNearestChapter'
 
@@ -68,6 +69,7 @@ const stageImages = [
 ]
 
 export default function Home() {
+  const { apps } = useApps()
   const heroRef = useRef(null)
   const storyRef = useRef(null)
   const pinRef = useRef(null)
@@ -276,7 +278,8 @@ export default function Home() {
           <div className="hero__center animate-rise">
             <p className="hero__eyebrow">Hackstreet Boys Limited</p>
             <h1 className="hero__brand">
-              <span>Software</span>
+              <span>Where</span>
+              <span>software</span>
               <span>finds people</span>
             </h1>
             <p className="hero__lede">
@@ -331,7 +334,7 @@ export default function Home() {
             <SectorCard
               key={item.sector}
               sector={item.sector}
-              items={suitesInSector(item.sector)}
+              items={apps.filter((app) => app.sector === item.sector)}
               active={sectorFocus === index}
               heading="h3"
               onPointerEnter={() => setSectorFocus(index)}

@@ -3,9 +3,10 @@ import CatalogSearch from '../components/CatalogSearch'
 import PhotoStage from '../components/PhotoStage'
 import RequestForm from '../components/RequestForm'
 import SectorCard from '../components/SectorCard'
-import { sectorPhotos, sectors, suites } from '../data/suites'
+import { sectorPhotos, sectors } from '../data/suites'
 import { sendCollabRequest } from '../lib/email'
 import { matchesQuery } from '../lib/catalogSearch'
+import { useApps } from '../hooks/useApps'
 
 const TABS = [
   { id: 'custom', label: 'Custom software' },
@@ -20,6 +21,7 @@ const customStageImage = {
 }
 
 export default function Products() {
+  const { apps: suites } = useApps()
   const [tab, setTab] = useState('custom')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -33,7 +35,7 @@ export default function Products() {
         photos: sectorPhotos(sector),
       }))
       .filter((group) => group.items.length)
-  }, [query])
+  }, [query, suites])
 
   const shelfImages = (groups.length ? groups : [{ photos: sectorPhotos(sectors[0]) }]).map(
     (group) => group.photos[0],

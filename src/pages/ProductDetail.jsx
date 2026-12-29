@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import RequestForm from '../components/RequestForm'
+import GetAppFlow from '../components/checkout/GetAppFlow'
 import PhotoStage from '../components/PhotoStage'
 import Icon from '../components/app-detail/Icon'
 import StarRow from '../components/app-detail/StarRow'
 import SuccessCheck from '../components/app-detail/SuccessCheck'
 import MediaGallery from '../components/app-detail/MediaGallery'
 import '../components/app-detail/app-detail.css'
-import { getSuite, sectorPath, suites } from '../data/suites'
-import { companyEmail, sendBuyRequest } from '../lib/email'
+import { sectorPath } from '../data/suites'
+import { companyEmail } from '../lib/email'
+import { formatKsh } from '../lib/api'
+import { useSession } from '../context/SessionContext'
+import { useEntitlements } from '../hooks/useEntitlements'
+import { useApp, useApps } from '../hooks/useApps'
 import { getLenis } from '../lib/motion'
 
 const TABS = [
@@ -50,21 +54,22 @@ function reviewCount(count) {
   return count === 1 ? '1 review' : `${count} reviews`
 }
 
-function relatedSuites(suite) {
-  const others = suites.filter((item) => item.slug !== suite.slug)
+function relatedSuites(suite, allApps) {
+  const others = allApps.filter((item) => item.slug !== suite.slug)
   return [
     ...others.filter((item) => item.sector === suite.sector),
     ...others.filter((item) => item.sector !== suite.sector),
   ].slice(0, 4)
 }
 
-function suiteFaqs(suite) {
+function suiteFaqs(suite, owned) {
   return [
     { question: `Who is ${suite.name} for?`, answer: `${suite.audience}.` },
     {
       question: `How do I get ${suite.name}?`,
-      answer:
-        'Select Get App and send us a request. No payment is taken here. We follow up by email and continue the sale from our inbox.',
+      answer: owned
+        ? 'You already own this app. Use Launch to open it anytime.'
+        : 'Sign in with Google, select Get App, review your order, and pay with M-Pesa. We provision access and email your receipt.',
     },
     {
       question: `Can ${suite.name} be adapted for my organisation?`,
@@ -198,8 +203,12 @@ function RelatedCard({ suite, liked, onLike }) {
   )
 }
 
-function AppDetail({ suite }) {
+function AppDetail({ suite, allApps }) {
   const navigate = useNavigate()
+  const { signedIn } = useSession()
+  const { owns, launchUrl, reload: reloadEntitlements } = useEntitlements()
+  const owned = owns(suite.slug)
+  const launch = launchUrl(suite.slug) || suite.launchUrl
   const [tab, setTab] = useState('overview')
   const [openFaq, setOpenFaq] = useState(null)
   const [modal, setModal] = useState(null)
@@ -215,8 +224,8 @@ function AppDetail({ suite }) {
 
   const ratingValue = rating?.score || 0
   const ratingCount = rating ? 1 : 0
-  const faqs = suiteFaqs(suite)
-  const related = relatedSuites(suite)
+  const faqs = suiteFaqs(suite, owned)
+  const related = relatedSuites(suite, allApps)
   const shareUrl = window.location.href
   const gallery = [
     { src: suite.image, alt: suite.alt },
@@ -224,6 +233,14 @@ function AppDetail({ suite }) {
   ].filter((item, i, all) => item.src && all.findIndex((other) => other.src === item.src) === i)
   const tags = [suite.sector, suite.aliases?.[0]].filter(Boolean)
   const closeModal = () => setModal(null)
+
+  const openGetApp = () => {
+    if (!signedIn) {
+      navigate(`/auth?next=${encodeURIComponent(`/products/${suite.slug}`)}`)
+      return
+    }
+    setModal('buy')
+  }
 
   useEffect(() => {
     if (modal !== 'thanks') return undefined
@@ -541,7 +558,9 @@ function AppDetail({ suite }) {
 
           <aside className="app-sidebar">
             <div className="buy-box">
-              <div className="bb-price-badge is-paid">ON REQUEST</div>
+              <div className={`bb-price-badge${suite.priceKsh != null ? ' is-paid' : ''}`}>
+                {owned ? 'OWNED' : formatKsh(suite.priceKsh)}
+              </div>
               <div className="bb-logo-wrap">
                 <img src={suite.logo} alt={suite.name} />
               </div>
@@ -560,10 +579,22 @@ function AppDetail({ suite }) {
                   </span>
                 </div>
               </div>
-              <p className="bb-subtext">No payment is taken here. We follow up by email.</p>
-              <button type="button" className="btn-buy-now" onClick={() => setModal('buy')}>
-                Get App
-              </button>
+              <p className="bb-subtext">
+                {owned
+                  ? 'You have access to this app.'
+                  : suite.priceKsh != null
+                    ? 'Pay with M-Pesa after you sign in with Google.'
+                    : 'Contact us for pricing on this app.'}
+              </p>
+              {owned && launch ? (
+                <a className="btn-buy-now btn-launch" href={launch} target="_blank" rel="noreferrer">
+                  Launch
+                </a>
+              ) : (
+                <button type="button" className="btn-buy-now" onClick={openGetApp}>
+                  Get App
+                </button>
+              )}
               <div className="secondary-actions" style={{ marginTop: 12, display: 'grid', gap: 8 }} />
               <div className="bb-tags" style={{ marginBottom: 5 }}>
                 {tags.map((tag) => (
@@ -617,41 +648,11 @@ function AppDetail({ suite }) {
       </div>
 
       {modal === 'buy' ? (
-        <Modal
-          key="buy"
-          className="rating-modal-overlay"
-          cardClassName="rating-modal-card buy-modal-card"
-          label={`Get ${suite.name}`}
+        <GetAppFlow
+          app={suite}
           onClose={closeModal}
-        >
-          <button type="button" className="rating-modal-close" aria-label="Close" onClick={closeModal}>
-            &times;
-          </button>
-          <h2 className="rating-modal-title">Get {suite.name}</h2>
-          <p className="rating-modal-sub">
-            Send a request. We follow up by email. No payment is taken here.
-          </p>
-          <RequestForm
-            submitLabel="Send buy request"
-            busyLabel="Sending…"
-            successLabel="Request sent."
-            onSubmit={(values) =>
-              sendBuyRequest({
-                suiteName: suite.name,
-                name: values.name,
-                email: values.email,
-                organisation: values.organisation,
-                note: values.note,
-              })
-            }
-            fields={[
-              { name: 'name', label: 'Your name', autoComplete: 'name' },
-              { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
-              { name: 'organisation', label: 'Organisation', autoComplete: 'organization', required: false },
-              { name: 'note', label: 'What do you need?', type: 'textarea', rows: 3 },
-            ]}
-          />
-        </Modal>
+          onPaid={() => void reloadEntitlements()}
+        />
       ) : null}
 
       {modal === 'share' ? (
@@ -774,7 +775,16 @@ function AppDetail({ suite }) {
 
 export default function ProductDetail() {
   const { slug } = useParams()
-  const suite = getSuite(slug)
+  const { app: suite, loading } = useApp(slug)
+  const { apps: allApps } = useApps()
+
+  if (loading) {
+    return (
+      <section className="page-panel">
+        <p>Loading…</p>
+      </section>
+    )
+  }
 
   if (!suite) {
     return (
@@ -790,7 +800,7 @@ export default function ProductDetail() {
   return (
     <>
       <PhotoStage images={[{ src: suite.image, alt: suite.alt }]} active={0} />
-      <AppDetail key={suite.slug} suite={suite} />
+      <AppDetail key={suite.slug} suite={suite} allApps={allApps} />
     </>
   )
 }
