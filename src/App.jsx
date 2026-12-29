@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import 'lenis/dist/lenis.css'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
@@ -12,6 +12,7 @@ import About from './pages/About'
 import Collaborate from './pages/Collaborate'
 import Auth from './pages/Auth'
 import AuthGoogle from './pages/AuthGoogle'
+import ApiGoogleCallback from './pages/ApiGoogleCallback'
 import AdminLayout from './pages/admin/AdminLayout'
 import AppsList from './pages/admin/AppsList'
 import AppEditor from './pages/admin/AppEditor'
@@ -25,6 +26,10 @@ function SmoothScroll() {
 }
 
 function PageShell() {
+  const { pathname } = useLocation()
+  const hideFooter =
+    pathname.startsWith('/auth/google') || pathname.startsWith('/api/auth/google/callback')
+
   return (
     <div className="page">
       <a className="skip-link" href="#main-content">
@@ -40,6 +45,7 @@ function PageShell() {
           <Route path="/about" element={<About />} />
           <Route path="/collaborate" element={<Collaborate />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/api/auth/google/callback" element={<ApiGoogleCallback />} />
           <Route path="/auth/google" element={<AuthGoogle />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AppsList />} />
@@ -49,7 +55,7 @@ function PageShell() {
           </Route>
         </Routes>
       </main>
-      <Footer />
+      {hideFooter ? null : <Footer />}
     </div>
   )
 }

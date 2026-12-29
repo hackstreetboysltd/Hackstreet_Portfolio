@@ -12,7 +12,7 @@ export function getPool(config: Config): pg.Pool {
   if (!pool) {
     pool = new Pool({
       connectionString: config.DATABASE_URL,
-      ssl: config.DATABASE_URL.includes('localhost') ? undefined : { rejectUnauthorized: false },
+      ssl: /localhost|127\.0\.0\.1/.test(config.DATABASE_URL) ? undefined : { rejectUnauthorized: false },
       max: 5,
     })
   }

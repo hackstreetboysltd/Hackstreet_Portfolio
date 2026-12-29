@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
+import { withAuthError } from '../auth/authErrors'
 import { clearGooglePending, readGooglePending, statesMatch } from '../auth/googlePkce'
 import { useSession } from '../context/SessionContext'
+
+function oauthReturnPath(pending, fallback = '/products') {
+  const path = pending?.nextPath || fallback
+  if (path.startsWith('/')) return path
+  return fallback
+}
 
 export default function AuthGoogle() {
   const [params] = useSearchParams()
@@ -13,16 +20,20 @@ export default function AuthGoogle() {
   useEffect(() => {
     let cancelled = false
     async function finish() {
+      const pending = readGooglePending()
+      const returnTo = oauthReturnPath(pending)
+
       const err = params.get('error')
       if (err) {
-        navigate(`/auth?error=${encodeURIComponent(err)}`, { replace: true })
+        const code = err === 'access_denied' ? 'google_denied' : 'google_network'
+        navigate(withAuthError(returnTo, code), { replace: true })
         return
       }
+
       const code = params.get('code')
       const state = params.get('state')
-      const pending = readGooglePending()
       if (!code || !state || !pending || !statesMatch(pending.state, state)) {
-        navigate('/auth?error=google_state', { replace: true })
+        navigate(withAuthError(returnTo, 'google_state'), { replace: true })
         return
       }
       try {
@@ -32,11 +43,11 @@ export default function AuthGoogle() {
         })
         clearGooglePending()
         await refresh()
-        if (!cancelled) navigate(pending.nextPath || '/products', { replace: true })
+        if (!cancelled) navigate(returnTo, { replace: true })
       } catch {
         if (!cancelled) {
           setMessage('Sign-in failed.')
-          navigate('/auth?error=google_network', { replace: true })
+          navigate(withAuthError(returnTo, 'google_network'), { replace: true })
         }
       }
     }
@@ -47,7 +58,7 @@ export default function AuthGoogle() {
   }, [params, navigate, refresh])
 
   return (
-    <section className="page-pad auth-gate">
+    <section className="page-pad">
       <p role="status">{message}</p>
     </section>
   )

@@ -35,10 +35,12 @@ export function authRouter(pool: pg.Pool, config: Config): Router {
 
   r.get('/google/callback', (req, res) => {
     const q = req.query as Record<string, string | undefined>
-    const error = q.error ? `?error=${encodeURIComponent(q.error)}` : ''
-    const code = q.code ? `&code=${encodeURIComponent(q.code)}` : ''
-    const state = q.state ? `&state=${encodeURIComponent(q.state)}` : ''
-    res.redirect(302, `${config.PUBLIC_APP_URL}/auth/google${error}${code}${state}`)
+    const params = new URLSearchParams()
+    if (q.error) params.set('error', q.error)
+    if (q.code) params.set('code', q.code)
+    if (q.state) params.set('state', q.state)
+    const qs = params.toString()
+    res.redirect(302, `${config.PUBLIC_APP_URL}/auth/google${qs ? `?${qs}` : ''}`)
   })
 
   r.post('/google/callback', async (req, res) => {

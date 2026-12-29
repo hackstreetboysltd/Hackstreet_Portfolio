@@ -3,8 +3,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 PORT=5173
+API_PORT=3001
 URL="http://127.0.0.1:$PORT/"
+API_URL="http://127.0.0.1:$API_PORT/api/health"
 SERVER_PID=""
+API_PID=""
 ROOT="$(pwd)"
 
 if ! command -v npm >/dev/null 2>&1; then
@@ -153,7 +156,7 @@ free_project() {
   fi
 
   local port
-  for port in "$PORT" 5174 5175; do
+  for port in "$PORT" 5174 5175 "$API_PORT"; do
     pids="$(project_port_pids "$port")"
     if [ -n "$pids" ]; then
       kill_pids "$pids" "Port $port in use by this project PID(s)"
@@ -171,6 +174,10 @@ stop_server() {
   if [ -n "$SERVER_PID" ] && kill -0 "$SERVER_PID" 2>/dev/null; then
     kill "$SERVER_PID" 2>/dev/null || true
     wait "$SERVER_PID" 2>/dev/null || true
+  fi
+  if [ -n "$API_PID" ] && kill -0 "$API_PID" 2>/dev/null; then
+    kill "$API_PID" 2>/dev/null || true
+    wait "$API_PID" 2>/dev/null || true
   fi
 }
 
@@ -207,18 +214,91 @@ wait_until_ready() {
   return 1
 }
 
+wait_until_api_ready() {
+  local _attempt
+  for _attempt in $(seq 1 40); do
+    if ! kill -0 "$API_PID" 2>/dev/null; then
+      echo "API stopped before it was ready." >&2
+      return 1
+    fi
+    if command -v curl >/dev/null 2>&1; then
+      if curl -fsS -o /dev/null "$API_URL" 2>/dev/null; then
+        return 0
+      fi
+    elif [ -n "$(port_pids "$API_PORT")" ]; then
+      return 0
+    fi
+    sleep 0.2
+  done
+
+  echo "API did not become ready at $API_URL (Vite proxy will show ECONNREFUSED)." >&2
+  return 1
+}
+
 if [ ! -d node_modules ]; then
   echo "Installing dependencies..."
   npm install
 fi
 
+postgres_ready() {
+  if command -v nc >/dev/null 2>&1; then
+    nc -z 127.0.0.1 5433 2>/dev/null
+    return $?
+  fi
+  ss -ltnH "sport = :5433" 2>/dev/null | grep -q .
+}
+
+ensure_local_postgres() {
+  if [ ! -f docker-compose.yml ]; then
+    return 0
+  fi
+  if ! command -v docker >/dev/null 2>&1; then
+    postgres_ready && return 0
+    echo "Postgres is not reachable on 127.0.0.1:5433 and docker is not installed." >&2
+    echo "Start Postgres (see README) or set DATABASE_URL in .env, then re-run ./start.sh." >&2
+    return 1
+  fi
+  if ! docker compose version >/dev/null 2>&1; then
+    postgres_ready && return 0
+    echo "Postgres is not reachable on 127.0.0.1:5433 and docker compose is unavailable." >&2
+    return 1
+  fi
+  if postgres_ready; then
+    return 0
+  fi
+  echo "Starting local Postgres (docker compose) on port 5433..."
+  docker compose up -d postgres
+  local _attempt
+  for _attempt in $(seq 1 60); do
+    if postgres_ready; then
+      echo "Postgres ready on 127.0.0.1:5433"
+      return 0
+    fi
+    sleep 0.5
+  done
+  echo "Postgres did not become ready on 127.0.0.1:5433." >&2
+  return 1
+}
+
 free_project
 choose_port
+
+ensure_local_postgres
+
+echo "Starting API on port $API_PORT (proxied from Vite as /api)..."
+API_PORT="$API_PORT" npm run dev:api &
+API_PID=$!
+trap stop_server EXIT INT TERM
+
+if wait_until_api_ready; then
+  echo "API ready at http://127.0.0.1:$API_PORT"
+else
+  echo "Tip: run 'npm run dev:api' in another terminal, or set DATABASE_URL in .env for full API." >&2
+fi
 
 echo "Starting Hackstreet Portfolio at $URL"
 npm run dev -- --host 127.0.0.1 --port "$PORT" &
 SERVER_PID=$!
-trap stop_server EXIT INT TERM
 
 wait_until_ready
 open_browser
