@@ -1,5 +1,19 @@
 import { useEffect, useState } from 'react'
 import RollingReviews from './components/RollingReviews'
+import EyeTracker from './components/EyeTracker'
+import { TypeLine } from './components/HeroType'
+import { useHeroTyping } from './hooks/useHeroTyping'
+
+const HERO_LEDE =
+  'Future-ready software, products, and cloud — custom-built to elevate your brand, drive growth, and adapt as you scale.'
+
+const HERO_LINES = [
+  { id: 'brand1', text: 'Hackstreet', ms: 92, pause: 120 },
+  { id: 'brand2', text: 'Limited', ms: 92, pause: 200 },
+  { id: 'tag1', text: 'Design.Develop.', ms: 76, pause: 110 },
+  { id: 'tag2', text: 'Deliver.', ms: 76, pause: 220 },
+  { id: 'lede', text: HERO_LEDE, ms: 32, pause: 140 },
+]
 
 function Arrow({ className = '' }) {
   return (
@@ -19,6 +33,7 @@ function ScrollArrow({ className = '' }) {
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const typed = useHeroTyping(HERO_LINES)
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', menuOpen)
@@ -113,20 +128,31 @@ export default function App() {
         </div>
 
         <div className="hero">
-          <div className="hero__center animate-rise">
+          <div className="hero__center">
             <h1 className="hero__brand">
-              <span>Hackstreet</span>
-              <span>Limited</span>
+              <span className="hero__sr-only">Hackstreet Limited</span>
+              <TypeLine text="Hackstreet" shown={typed.shown('brand1')} caret={typed.caret('brand1')} />
+              <TypeLine text="Limited" shown={typed.shown('brand2')} caret={typed.caret('brand2')} />
             </h1>
             <p className="hero__tagline" aria-label="Design. Develop. Deliver.">
-              <span className="hero__tagline-row">Design.Develop.</span>
-              <span className="hero__tagline-row">Deliver.</span>
+              <TypeLine
+                className="hero__tagline-row"
+                text="Design.Develop."
+                shown={typed.shown('tag1')}
+                caret={typed.caret('tag1')}
+              />
+              <TypeLine
+                className="hero__tagline-row"
+                text="Deliver."
+                shown={typed.shown('tag2')}
+                caret={typed.caret('tag2')}
+              />
             </p>
             <p className="hero__lede">
-              Future-ready software, products, and cloud — custom-built to elevate your brand,
-              drive growth, and adapt as you scale.
+              <span className="hero__sr-only">{HERO_LEDE}</span>
+              <TypeLine text={HERO_LEDE} shown={typed.shown('lede')} caret={typed.caret('lede')} />
             </p>
-            <a className="hero__cta" href="#work">
+            <a className={`hero__cta${typed.done ? ' is-ready' : ''}`} href="#work">
               <span className="hero__cta-icon hero__cta-icon--start" aria-hidden="true">
                 <span className="hero__cta-arrow">→</span>
               </span>
@@ -146,6 +172,10 @@ export default function App() {
               <ScrollArrow />
             </a>
           </div>
+        </div>
+
+        <div className="landing__tracker">
+          <EyeTracker size={88} within="#top" />
         </div>
       </section>
 
