@@ -31,12 +31,14 @@
   --chart-hot: #244cff;
   --white: #ffffff;
   --space: clamp(1.25rem, 4vw, 4rem);
+  --nav-h: 4.25rem;
   --max: 1440px;
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-display: "Syne", system-ui, sans-serif;
   --font: var(--font-sans);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius-pill: 999px;
+  --hero-scale: 1;
 }
 
 h1,
@@ -53,8 +55,9 @@ h4 {
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   overflow-x: clip;
+  scroll-padding-top: var(--nav-h);
 }
 
 body {
@@ -81,6 +84,30 @@ img {
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.7rem;
+  left: 0.85rem;
+  z-index: 60;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  background: var(--gold-btn);
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+#main-content:focus {
+  outline: none;
 }
 
 @keyframes rise {
@@ -125,7 +152,7 @@ img {
 }
 
 /* Keep connector endpoints visually attached on small stages. */
-@media (max-width: 768px) {
+@media (max-width: 599px) {
   @keyframes float-up {
     0%,
     100% {
@@ -188,6 +215,225 @@ img {
   to {
     width: 58%;
   }
+}
+
+.page:has(.auth-modal-overlay) > .footer {
+  display: none;
+}
+
+.auth-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 8, 18, 0.72);
+  backdrop-filter: blur(14px);
+}
+
+.auth-modal-card {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 28px 24px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, #0a0f1d 55%, #151c2e);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  color: #f3f4f6;
+}
+
+.auth-modal-card h1 {
+  margin: 0 0 20px;
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+.auth-modal-google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 999px;
+  background: #fff;
+  color: #3c4043;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.18);
+}
+
+.auth-modal-google-btn:hover:not(:disabled) {
+  background: #f8f9fa;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.24);
+}
+
+.auth-modal-google-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-modal-google-icon {
+  flex-shrink: 0;
+}
+
+.auth-modal-back {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+.app-detail-shell.is-auth-locked {
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.35;
+  filter: blur(2px);
+}
+
+.admin-shell.is-auth-locked {
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.35;
+  filter: blur(2px);
+}
+
+.app-detail-module .btn-launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.admin-shell__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.admin-shell__nav {
+  display: flex;
+  gap: 16px;
+}
+
+.admin-shell__nav a {
+  color: #9ca3af;
+  text-decoration: none;
+}
+
+.admin-shell__nav a.active {
+  color: #fff;
+  font-weight: 600;
+}
+
+.admin-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.admin-list a {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  color: inherit;
+}
+
+.admin-form {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+}
+
+.admin-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.admin-form input,
+.admin-form textarea {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.2);
+  color: inherit;
+  font: inherit;
+}
+
+.admin-check {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-form__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-table-wrap {
+  overflow: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+}
+
+.admin-hint {
+  color: #9ca3af;
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+}
+
+.btn--ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: inherit;
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
