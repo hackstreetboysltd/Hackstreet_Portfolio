@@ -8,7 +8,7 @@ import StarRow from '../components/app-detail/StarRow'
 import SuccessCheck from '../components/app-detail/SuccessCheck'
 import MediaGallery from '../components/app-detail/MediaGallery'
 import '../components/app-detail/app-detail.css'
-import { sectorPath } from '../data/suites'
+import { officialName, sectorPath } from '../data/suites'
 import { companyEmail } from '../lib/email'
 import { formatKsh } from '../lib/api'
 import { authErrorMessage, stripAuthErrorFromSearch } from '../auth/authErrors'
@@ -401,6 +401,11 @@ function AppDetail({ suite, allApps }) {
                   <div className="rich-text-body">
                     <p>{suite.job}</p>
                     <p>{suite.description}</p>
+                    {suite.brandName ? (
+                      <p>
+                        <strong>Official product name:</strong> {officialName(suite)}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <div className="rich-content-section" style={{ marginBottom: 40 }}>
@@ -560,6 +565,9 @@ function AppDetail({ suite, allApps }) {
                 <img src={suite.logo} alt={suite.name} />
               </div>
               <div className="bb-app-name">{suite.name}</div>
+              {suite.brandName && suite.brandName !== suite.name ? (
+                <div className="bb-app-brand">{officialName(suite)}</div>
+              ) : null}
               <div className="bb-vendor">
                 by{' '}
                 <Link to="/about" title="About Hackstreet Boys">

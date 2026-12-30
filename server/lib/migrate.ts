@@ -88,11 +88,12 @@ export async function upsertAppCatalog(config?: Config): Promise<number> {
   for (const suite of suites) {
     await pool.query(
       `INSERT INTO apps (
-        slug, name, aliases, logo, card_hue, job, description, audience, sector, does,
+        slug, name, brand_name, aliases, logo, card_hue, job, description, audience, sector, does,
         featured, image, alt, card_image, card_alt, price_ksh, launch_url, published
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
       ON CONFLICT (slug) DO UPDATE SET
         name = EXCLUDED.name,
+        brand_name = EXCLUDED.brand_name,
         aliases = EXCLUDED.aliases,
         logo = EXCLUDED.logo,
         card_hue = EXCLUDED.card_hue,
@@ -110,6 +111,7 @@ export async function upsertAppCatalog(config?: Config): Promise<number> {
       [
         suite.slug,
         suite.name,
+        suite.brandName ?? '',
         JSON.stringify(suite.aliases ?? []),
         suite.logo ?? '',
         JSON.stringify(suite.cardHue ?? []),

@@ -5,6 +5,7 @@ import { api } from '../../lib/api'
 const empty = {
   slug: '',
   name: '',
+  brandName: '',
   aliases: '',
   logo: '',
   cardHue: '',
@@ -38,6 +39,7 @@ function payloadFromForm(form) {
   return {
     slug: form.slug.trim(),
     name: form.name.trim(),
+    brandName: form.brandName.trim(),
     aliases: linesToList(form.aliases),
     logo: form.logo.trim(),
     cardHue: form.cardHue
@@ -76,6 +78,7 @@ export default function AppEditor() {
         setForm({
           slug: app.slug,
           name: app.name,
+          brandName: app.brandName ?? '',
           aliases: listToLines(app.aliases),
           logo: app.logo,
           cardHue: (app.cardHue ?? []).join(', '),
@@ -147,8 +150,12 @@ export default function AppEditor() {
           <input value={form.slug} onChange={(e) => update('slug', e.target.value)} required />
         </label>
         <label>
-          Name
+          Display name
           <input value={form.name} onChange={(e) => update('name', e.target.value)} required />
+        </label>
+        <label>
+          Official product name (checkout)
+          <input value={form.brandName} onChange={(e) => update('brandName', e.target.value)} placeholder="Hackstreet …" />
         </label>
         <label>
           Aliases (one per line)

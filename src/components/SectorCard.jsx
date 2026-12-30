@@ -14,9 +14,6 @@ export default function SectorCard({ sector, items, active = false, heading: Hea
         <img className="sector-tile__cover" src={sectorCover(sector).src} alt="" />
         <div className="sector-tile__overlay" aria-hidden="true" />
         <div className="sector-tile__foot">
-          <div className="sector-tile__info">
-            <Heading className="sector-tile__name">{sector}</Heading>
-          </div>
           <div className="sector-tile__apps">
             {items.map((suite) => (
               <span key={suite.slug} className="sector-tile__icon" title={suite.name}>
@@ -25,6 +22,9 @@ export default function SectorCard({ sector, items, active = false, heading: Hea
             ))}
           </div>
         </div>
+      </div>
+      <div className="sector-tile__caption">
+        <Heading className="sector-tile__name">{sector}</Heading>
       </div>
     </Link>
   )

@@ -350,7 +350,7 @@ export default function Home() {
       </section>
 
       <section className="close-band close-band--photo" data-home-step>
-        <h2>Need software, or a partner to build the next one?</h2>
+        <h2>Need a software, or a partner?</h2>
         <div className="close-band__actions">
           <Link className="btn btn--gold" to="/products">
             Buy software

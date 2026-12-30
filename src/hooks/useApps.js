@@ -1,11 +1,36 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../lib/api'
-import { suites as staticSuites } from '../data/suites'
+import { getSuite, suites as staticSuites } from '../data/suites'
+
+/** Catalog copy lives in suites.js; API supplies pricing and launch URLs. */
+function mergeWithStaticCatalog(app) {
+  const base = getSuite(app.slug)
+  if (!base) return app
+  return {
+    ...app,
+    name: base.name,
+    brandName: base.brandName ?? app.brandName ?? '',
+    aliases: base.aliases ?? app.aliases ?? [],
+    logo: base.logo ?? app.logo,
+    cardHue: base.cardHue ?? app.cardHue,
+    job: base.job ?? app.job,
+    description: base.description ?? app.description,
+    audience: base.audience ?? app.audience,
+    sector: base.sector ?? app.sector,
+    does: base.does ?? app.does,
+    featured: base.featured ?? app.featured,
+    image: base.image ?? app.image,
+    alt: base.alt ?? app.alt,
+    cardImage: base.cardImage ?? app.cardImage,
+    cardAlt: base.cardAlt ?? app.cardAlt,
+  }
+}
 
 function staticToApiShape(suite) {
   return {
     slug: suite.slug,
     name: suite.name,
+    brandName: suite.brandName ?? '',
     aliases: suite.aliases ?? [],
     logo: suite.logo,
     cardHue: suite.cardHue ?? [],
@@ -34,7 +59,7 @@ export function useApps() {
     try {
       const data = await api('/api/apps')
       if (data?.apps?.length) {
-        setApps(data.apps)
+        setApps(data.apps.map(mergeWithStaticCatalog))
         setFromApi(true)
       }
     } catch {

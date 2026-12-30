@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:api": "tsx watch api/dev.ts",
+    "dev:api": "tsx watch server/dev.ts",
     "build": "vite build",
     "preview": "vite preview",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed-apps.mjs",
-    "test:api": "vitest run api"
+    "test:api": "vitest run server"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",

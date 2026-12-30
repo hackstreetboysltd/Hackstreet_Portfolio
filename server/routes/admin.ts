@@ -9,6 +9,7 @@ import { requireUser, requireStaff } from '../lib/session.js'
 const AppBody = z.object({
   slug: z.string().min(1).max(80),
   name: z.string().min(1).max(200),
+  brandName: z.string().max(200).default(''),
   aliases: z.array(z.string()).default([]),
   logo: z.string().default(''),
   cardHue: z.array(z.string()).default([]),
@@ -32,6 +33,7 @@ function appInsertValues(body: z.infer<typeof AppBody>, id: string) {
     id,
     body.slug,
     body.name,
+    body.brandName ?? '',
     JSON.stringify(body.aliases),
     body.logo,
     JSON.stringify(body.cardHue),
@@ -75,9 +77,9 @@ export function adminRouter(pool: pg.Pool, config: Config): Router {
       const id = randomUUID()
       await pool.query(
         `INSERT INTO apps (
-          id, slug, name, aliases, logo, card_hue, job, description, audience, sector, does,
+          id, slug, name, brand_name, aliases, logo, card_hue, job, description, audience, sector, does,
           featured, image, alt, card_image, card_alt, price_ksh, launch_url, published
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
         appInsertValues(parsed.data, id),
       )
       const { rows } = await pool.query(`SELECT * FROM apps WHERE id = $1`, [id])
@@ -117,6 +119,7 @@ export function adminRouter(pool: pg.Pool, config: Config): Router {
       const map: Record<string, unknown> = {
         slug: parsed.data.slug,
         name: parsed.data.name,
+        brand_name: parsed.data.brandName,
         aliases: parsed.data.aliases ? JSON.stringify(parsed.data.aliases) : undefined,
         logo: parsed.data.logo,
         card_hue: parsed.data.cardHue ? JSON.stringify(parsed.data.cardHue) : undefined,

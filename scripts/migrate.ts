@@ -1,5 +1,5 @@
-import { loadEnvFiles } from '../api/lib/loadEnv.js'
-import { runMigrations } from '../api/lib/migrate.js'
+import { loadEnvFiles } from '../server/lib/loadEnv.js'
+import { runMigrations } from '../server/lib/migrate.js'
 
 loadEnvFiles()
 const { ran } = await runMigrations()
