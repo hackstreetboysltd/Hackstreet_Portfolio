@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import CatalogSearch from '../components/CatalogSearch'
 import PhotoStage from '../components/PhotoStage'
-import RequestForm from '../components/RequestForm'
 import SectorCard from '../components/SectorCard'
+import CustomServiceList from '../components/quote/CustomServiceList'
+import QuoteWizard from '../components/quote/QuoteWizard'
+import { customServices } from '../data/customServices'
 import { sectorPhotos, sectors } from '../data/suites'
-import { sendCollabRequest } from '../lib/email'
 import { matchesQuery } from '../lib/catalogSearch'
 import { useApps } from '../hooks/useApps'
 
@@ -13,18 +14,17 @@ const TABS = [
   { id: 'shelf', label: 'Off-the-shelf' },
 ]
 
-const customServices = ['Custom software', 'Product build', 'Rollout and support']
-
-const customStageImage = {
-  src: '/images/collaborate.jpg',
-  alt: 'A laptop open on a table in an empty office lounge',
-}
+const customStageImages = customServices.map((service) => ({
+  src: service.image,
+  alt: service.imageAlt,
+}))
 
 export default function Products() {
   const { apps: suites } = useApps()
   const [tab, setTab] = useState('custom')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
+  const [quoteServiceId, setQuoteServiceId] = useState(null)
 
   const groups = useMemo(() => {
     const matched = suites.filter((suite) => matchesQuery(suite, query))
@@ -41,8 +41,8 @@ export default function Products() {
     (group) => group.photos[0],
   )
   const stageIndex = groups.length ? Math.min(active, groups.length - 1) : 0
-  const stageImages = tab === 'custom' ? [customStageImage] : shelfImages
-  const stageActive = tab === 'custom' ? 0 : stageIndex
+  const stageImages = tab === 'custom' ? customStageImages : shelfImages
+  const stageActive = tab === 'custom' ? active : stageIndex
 
   return (
     <>
@@ -119,44 +119,17 @@ export default function Products() {
               id="products-panel-custom"
               role="tabpanel"
               aria-labelledby="products-tab-custom"
-              className="catalog-tabpanel collab-page catalog-custom"
+              className="catalog-tabpanel"
             >
-              <div>
-                <h1>Build what your team needs.</h1>
-                <p>
-                  Tell us what you want built, rolled out, or supported. We read every request and
-                  reply from the company inbox.
-                </p>
-              </div>
-              <RequestForm
-                submitLabel="Send request"
-                busyLabel="Sending…"
-                successLabel="Request sent."
-                onSubmit={(values) =>
-                  sendCollabRequest({
-                    intent: 'A service we can build',
-                    target: values.target,
-                    name: values.name,
-                    email: values.email,
-                    message: values.message,
-                  })
-                }
-                fields={[
-                  {
-                    name: 'target',
-                    label: 'Service',
-                    type: 'select',
-                    options: customServices,
-                  },
-                  { name: 'name', label: 'Your name', autoComplete: 'name' },
-                  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
-                  { name: 'message', label: 'What should we know?', type: 'textarea' },
-                ]}
-              />
+              <CustomServiceList onGetQuote={setQuoteServiceId} onPreview={setActive} />
             </div>
           )}
         </div>
       </section>
+
+      {quoteServiceId ? (
+        <QuoteWizard serviceId={quoteServiceId} onClose={() => setQuoteServiceId(null)} />
+      ) : null}
     </>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import SignInGateLink from '../components/SignInGateLink'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Waves from '../components/Waves'
@@ -287,9 +288,9 @@ export default function Home() {
               need it.
             </p>
             <div className="hero__actions">
-              <Link className="hero__cta" to="/products">
+              <SignInGateLink className="hero__cta" to="/products">
                 <span className="hero__cta-label">Software Suites</span>
-              </Link>
+              </SignInGateLink>
             </div>
           </div>
         </div>
@@ -344,17 +345,17 @@ export default function Home() {
             />
           ))}
         </div>
-        <Link className="btn btn--outline" to="/products">
+        <SignInGateLink className="btn btn--outline" to="/products">
           See all sectors
-        </Link>
+        </SignInGateLink>
       </section>
 
       <section className="close-band close-band--photo" data-home-step>
         <h2>Need a software, or a partner?</h2>
         <div className="close-band__actions">
-          <Link className="btn btn--gold" to="/products">
+          <SignInGateLink className="btn btn--gold" to="/products">
             Buy software
-          </Link>
+          </SignInGateLink>
           <Link className="btn btn--outline" to="/collaborate">
             Request a collaboration
           </Link>

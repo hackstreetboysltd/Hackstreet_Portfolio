@@ -217,6 +217,242 @@ img {
   }
 }
 
+.page main:has(.auth-signing) {
+  min-height: 0;
+}
+
+@keyframes auth-hold-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auth-hold-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auth-hold-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auth-hold-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auth-signing {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  min-height: 100svh;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--navy) 72%, transparent);
+  backdrop-filter: blur(6px);
+  animation: auth-hold-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-signing--solo {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.auth-hold {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--cream-text);
+  position: relative;
+}
+
+.auth-hold--solo {
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.auth-hold--rich {
+  width: min(26rem, calc(100vw - 2rem));
+  padding: clamp(1.5rem, 4vw, 2rem) clamp(1.25rem, 4vw, 1.75rem) 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--navy-line));
+  border-radius: 1.35rem;
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--navy-panel) 92%, transparent),
+      color-mix(in srgb, var(--navy-deep) 98%, transparent)
+    );
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.auth-hold--rich::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black, transparent);
+  pointer-events: none;
+}
+
+.auth-hold__orbit {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 auto 1rem;
+  flex-shrink: 0;
+}
+
+.auth-hold__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.auth-hold__ring--outer {
+  inset: 2px;
+  opacity: 0.5;
+}
+
+.auth-hold__ring--mid {
+  inset: 14px;
+  border-style: dashed;
+  opacity: 0.65;
+  animation: auth-hold-orbit 14s linear infinite;
+}
+
+.auth-hold__ring--sweep {
+  inset: 6px;
+  border-color: transparent;
+  border-top-color: color-mix(in srgb, var(--gold-btn) 85%, white);
+  border-right-color: color-mix(in srgb, var(--gold-btn) 25%, transparent);
+  animation: auth-hold-sweep 2.4s linear infinite;
+}
+
+.auth-hold__core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin: -0.325rem 0 0 -0.325rem;
+  border-radius: 50%;
+  background: var(--gold-btn);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--gold-btn) 55%, transparent);
+  animation: auth-hold-pulse 1.8s ease-in-out infinite;
+}
+
+.auth-hold__node {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: -0.2rem 0 0 -0.2rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold-btn) 90%, white);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--gold-btn) 40%, transparent);
+  animation: auth-hold-node 3.2s linear infinite;
+}
+
+.auth-hold__node--b {
+  animation-delay: -1.07s;
+}
+
+.auth-hold__node--c {
+  animation-delay: -2.13s;
+}
+
+@keyframes auth-hold-node {
+  from {
+    transform: rotate(0deg) translateY(-2.15rem) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateY(-2.15rem) rotate(-360deg);
+  }
+}
+
+.auth-hold__copy {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-hold__eyebrow {
+  margin: 0 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold-btn) 75%, var(--muted));
+}
+
+.auth-hold h1 {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.auth-hold__lede {
+  margin: 0 auto 0.85rem;
+  max-width: 20rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.auth-hold__status {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(0.8rem, 2.5vw, 0.88rem);
+  letter-spacing: 0.05em;
+  color: var(--gold-btn);
+}
+
+.auth-hold__footer {
+  margin-top: 1.15rem;
+  font-size: 0.92rem;
+}
+
+.auth-hold__footer a {
+  color: var(--gold-btn);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .page:has(.auth-modal-overlay) > .footer {
   display: none;
 }
@@ -296,6 +532,7 @@ img {
   font: inherit;
 }
 
+.catalog-gate-shell.is-auth-locked,
 .app-detail-shell.is-auth-locked {
   pointer-events: none;
   user-select: none;

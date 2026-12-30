@@ -13,10 +13,13 @@ import Collaborate from './pages/Collaborate'
 import Auth from './pages/Auth'
 import AuthGoogle from './pages/AuthGoogle'
 import ApiGoogleCallback from './pages/ApiGoogleCallback'
+import NotFound from './pages/NotFound'
 import AdminLayout from './pages/admin/AdminLayout'
 import AppsList from './pages/admin/AppsList'
 import AppEditor from './pages/admin/AppEditor'
 import PaymentsList from './pages/admin/PaymentsList'
+import CatalogSignInGate from './layouts/CatalogSignInGate'
+import ProfileSignInGate from './layouts/ProfileSignInGate'
 import { SessionProvider } from './context/SessionContext'
 import { startSmoothScroll } from './lib/motion'
 
@@ -39,9 +42,12 @@ function PageShell() {
       <main id="main-content" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/sector/:sector" element={<Sector />} />
-          <Route path="/products/:slug" element={<ProductDetail />} />
+          <Route element={<CatalogSignInGate />}>
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/sector/:sector" element={<Sector />} />
+            <Route path="/products/:slug" element={<ProductDetail />} />
+          </Route>
+          <Route path="/profile" element={<ProfileSignInGate />} />
           <Route path="/about" element={<About />} />
           <Route path="/collaborate" element={<Collaborate />} />
           <Route path="/auth" element={<Auth />} />
@@ -53,6 +59,7 @@ function PageShell() {
             <Route path="apps/:id" element={<AppEditor />} />
             <Route path="payments" element={<PaymentsList />} />
           </Route>
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       {hideFooter ? null : <Footer />}

@@ -96,11 +96,18 @@ export async function exchangeGoogleCode(
   return parsed.data.id_token
 }
 
+export type VerifyGoogleIdTokenOptions = {
+  /** Skip exp vs local clock — use right after authorization_code exchange. */
+  trustFreshExchange?: boolean
+  nowMs?: number
+}
+
 export async function verifyGoogleIdToken(
   idToken: string,
   audience: string,
-  nowMs = Date.now(),
+  options: VerifyGoogleIdTokenOptions = {},
 ): Promise<GoogleClaims> {
+  const { trustFreshExchange = false, nowMs = Date.now() } = options
   const parts = idToken.split('.')
   if (parts.length !== 3) throw new Error('id_token')
   const [h, p, s] = parts
@@ -124,7 +131,7 @@ export async function verifyGoogleIdToken(
   if (!ISSUERS.has(payload.iss)) throw new Error('iss')
   const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud]
   if (!audiences.includes(audience)) throw new Error('aud')
-  if (payload.exp * 1000 < nowMs - SKEW_MS) throw new Error('exp')
+  if (!trustFreshExchange && payload.exp * 1000 < nowMs - SKEW_MS) throw new Error('exp')
   const displayName = payload.name?.trim().slice(0, 200) || null
   return {
     sub: payload.sub,
