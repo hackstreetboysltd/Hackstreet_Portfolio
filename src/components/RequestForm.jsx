@@ -51,6 +51,7 @@ export default function RequestForm({
               name={field.name}
               required={field.required !== false}
               rows={field.rows || 4}
+              maxLength={field.maxLength}
               value={values[field.name]}
               onChange={(event) => update(field.name, event.target.value)}
             />
@@ -72,6 +73,7 @@ export default function RequestForm({
               value={values[field.name]}
               onChange={(event) => update(field.name, event.target.value)}
               autoComplete={field.autoComplete}
+              maxLength={field.maxLength}
             />
           )}
         </div>

@@ -50,12 +50,12 @@ const frames = [
   },
   {
     title: 'Made for how you work.',
-    copy: 'Tools for finance, health, trade, schools, and events.',
+    copy: 'Tools tuned to make your daily operations more effective.',
     image: { src: '/images/home-people.jpg', alt: 'Open market stalls with clothes and bags' },
   },
   {
-    title: 'A tech partner in your corner.',
-    copy: 'Buy ready software or build the next one with us.',
+    title: 'Keep your costs down.',
+    copy: 'Software built to make your business more affordable to run.',
     image: { src: '/images/home-channel.jpg', alt: 'A wet Nairobi road at night' },
   },
 ]

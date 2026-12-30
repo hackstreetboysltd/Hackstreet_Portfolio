@@ -20,27 +20,7 @@ npm run dev       # terminal 2 — proxies /api to 3001
 
 ## EmailJS
 
-Copy `.env.example` to `.env` and fill in the EmailJS keys.
-
-Buy template fields:
-
-- `to_email`
-- `request_type`
-- `suite_name`
-- `from_name`
-- `from_email`
-- `organisation`
-- `message`
-
-Collaborate template fields:
-
-- `to_email`
-- `request_type`
-- `intent`
-- `suite_or_service`
-- `from_name`
-- `from_email`
-- `message`
+Quotes, collaboration requests, product questions, and payment receipts are sent by the API through one shared EmailJS template. Follow [docs/EMAILJS_SETUP.md](docs/EMAILJS_SETUP.md) to connect it. The template is in `docs/emailjs-template.html`.
 
 ## Build
 

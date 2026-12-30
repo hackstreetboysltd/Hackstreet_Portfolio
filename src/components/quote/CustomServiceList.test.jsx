@@ -16,7 +16,7 @@ describe('CustomServiceList', () => {
     }
   })
 
-  it('expands and collapses rows independently', () => {
+  it('keeps at most one row expanded at a time', () => {
     render(<CustomServiceList onGetQuote={() => {}} />)
     const [first, second] = customServices
     const toggle = (service) => screen.getByRole('button', { name: service.title })
@@ -25,13 +25,18 @@ describe('CustomServiceList', () => {
     expect(details(first).hidden).toBe(true)
 
     fireEvent.click(toggle(first))
-    fireEvent.click(toggle(second))
     expect(toggle(first).getAttribute('aria-expanded')).toBe('true')
     expect(details(first).hidden).toBe(false)
+
+    fireEvent.click(toggle(second))
+    expect(toggle(first).getAttribute('aria-expanded')).toBe('false')
+    expect(details(first).hidden).toBe(true)
+    expect(toggle(second).getAttribute('aria-expanded')).toBe('true')
     expect(details(second).hidden).toBe(false)
 
-    fireEvent.click(toggle(first))
+    fireEvent.click(toggle(second))
+    expect(toggle(second).getAttribute('aria-expanded')).toBe('false')
+    expect(details(second).hidden).toBe(true)
     expect(details(first).hidden).toBe(true)
-    expect(details(second).hidden).toBe(false)
   })
 })

@@ -9,6 +9,8 @@
  * @property {string} imageAlt
  * @property {number} baseMin
  * @property {number} baseMax
+ * @property {number} individualMin
+ * @property {number} individualMax
  * @property {string} timelineHint
  * @property {[number, number]} timelineWeeks
  * @property {string[]} includes
@@ -23,6 +25,9 @@
  * @property {string} description
  * @property {number} min
  * @property {number} max
+ * @property {string[]} [options] Sub-options; `min`/`max` then cover the first one.
+ * @property {number} [extraMin] Added for each further sub-option.
+ * @property {number} [extraMax]
  */
 
 /** @type {QuoteAddon[]} */
@@ -49,6 +54,16 @@ export const quoteAddons = [
     max: 140_000,
   },
   {
+    id: 'notifications',
+    label: 'Notifications',
+    description: 'Alerts by email, SMS, WhatsApp, or push',
+    min: 15_000,
+    max: 45_000,
+    options: ['Email', 'SMS', 'WhatsApp', 'Push'],
+    extraMin: 15_000,
+    extraMax: 45_000,
+  },
+  {
     id: 'integrations',
     label: 'Third-party integrations',
     description: 'APIs, webhooks, or legacy system sync',
@@ -64,6 +79,18 @@ export const quoteAddons = [
   },
 ]
 
+/** Organization-only overrides for add-ons shared with individuals. */
+const organizationAddonOverrides = {
+  payments: {
+    description: 'M-Pesa, bank, card, or Airtel Money payments',
+    options: ['M-Pesa', 'Bank', 'Card', 'Airtel Money'],
+    extraMin: 25_000,
+    extraMax: 60_000,
+  },
+}
+
+export const INDIVIDUAL_ADDON_PRICE = { min: 3_000, max: 8_000 }
+
 /** @type {CustomService[]} */
 export const customServices = [
   {
@@ -74,6 +101,8 @@ export const customServices = [
     imageAlt: 'Laptop showing a website layout',
     baseMin: 150_000,
     baseMax: 450_000,
+    individualMin: 15_000,
+    individualMax: 30_000,
     timelineHint: '4–6 weeks',
     timelineWeeks: [4, 6],
     includes: ['Information architecture and page designs', 'CMS for key pages', 'Mobile-responsive build'],
@@ -88,6 +117,8 @@ export const customServices = [
     imageAlt: 'Application interface on a screen',
     baseMin: 400_000,
     baseMax: 1_200_000,
+    individualMin: 30_000,
+    individualMax: 45_000,
     timelineHint: '8–14 weeks',
     timelineWeeks: [8, 14],
     includes: ['UX flows and UI build', 'Secure backend and database', 'Deployment to your environment'],
@@ -102,6 +133,8 @@ export const customServices = [
     imageAlt: 'Mobile devices with an app preview',
     baseMin: 500_000,
     baseMax: 1_500_000,
+    individualMin: 35_000,
+    individualMax: 45_000,
     timelineHint: '10–16 weeks',
     timelineWeeks: [10, 16],
     includes: ['App store–ready builds', 'Core screens and navigation', 'Backend API for data sync'],
@@ -116,6 +149,8 @@ export const customServices = [
     imageAlt: 'Team operations dashboard',
     baseMin: 350_000,
     baseMax: 1_000_000,
+    individualMin: 25_000,
+    individualMax: 40_000,
     timelineHint: '6–12 weeks',
     timelineWeeks: [6, 12],
     includes: ['Role-based workflows', 'Reporting views', 'Data export and audit trail'],
@@ -130,6 +165,8 @@ export const customServices = [
     imageAlt: 'Connected systems illustration',
     baseMin: 120_000,
     baseMax: 400_000,
+    individualMin: 12_000,
+    individualMax: 25_000,
     timelineHint: '3–8 weeks',
     timelineWeeks: [3, 8],
     includes: ['Integration design and documentation', 'Secure API implementation', 'Monitoring and error alerts'],
@@ -144,6 +181,8 @@ export const customServices = [
     imageAlt: 'Workspace ready for rollout',
     baseMin: 100_000,
     baseMax: 300_000,
+    individualMin: 10_000,
+    individualMax: 20_000,
     timelineHint: '2–4 weeks to start',
     timelineWeeks: [2, 4],
     includes: ['Deployment runbook', 'Team training session', 'Defined response times'],
@@ -161,18 +200,12 @@ export const clientTypeOptions = [
 
 export const individualTimelineOptions = [
   'Flexible',
+  'Within 1 month',
+  'Within 2 months',
   'Within 3 months',
-  'Within 6 weeks',
-  'As soon as possible',
 ]
 
-export const individualBudgetOptions = [
-  'Undecided',
-  'Under KES 300,000',
-  'KES 300,000 – 800,000',
-  'KES 800,000 – 2,000,000',
-  'Above KES 2,000,000',
-]
+export const INDIVIDUAL_BUDGET = 'Under KES 100,000'
 
 export const organizationUserCountOptions = [
   '1–10 users',
@@ -205,10 +238,21 @@ export function getCustomService(id) {
 }
 
 /**
- * @param {string[]} addonIds
+ * Add-ons offered for a service, priced for the given client type.
+ * @param {CustomService} service
+ * @param {ClientType} clientType
  * @returns {QuoteAddon[]}
  */
-export function addonsForIds(addonIds) {
-  const set = new Set(addonIds)
-  return quoteAddons.filter((addon) => set.has(addon.id))
+export function addonsForService(service, clientType) {
+  const isIndividual = clientType === 'individual'
+  const ids = new Set(
+    service.addonIds.map((id) => (!isIndividual && id === 'integrations' ? 'notifications' : id)),
+  )
+  return quoteAddons
+    .filter((addon) => ids.has(addon.id))
+    .map((addon) =>
+      isIndividual
+        ? { ...addon, ...INDIVIDUAL_ADDON_PRICE }
+        : { ...addon, ...organizationAddonOverrides[addon.id] },
+    )
 }

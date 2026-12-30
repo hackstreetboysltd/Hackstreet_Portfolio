@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { quoteLineLabel, quoteSelections } from '../../lib/quoteCalculator'
 
 const styles = StyleSheet.create({
   page: {
@@ -89,7 +90,7 @@ export default function QuotePdfDocument({ quote }) {
         <Text style={styles.sectionTitle}>Estimate</Text>
         {quote.lineItems.map((item) => (
           <View key={item.label} style={styles.row}>
-            <Text style={styles.lineLabel}>{item.label}</Text>
+            <Text style={styles.lineLabel}>{quoteLineLabel(item)}</Text>
             <Text style={styles.lineAmount}>
               {formatKes(item.min)} – {formatKes(item.max)}
             </Text>
@@ -105,13 +106,11 @@ export default function QuotePdfDocument({ quote }) {
         {Object.keys(quote.answers).length ? (
           <>
             <Text style={styles.sectionTitle}>Your selections</Text>
-            {Object.entries(quote.answers)
-              .filter(([, v]) => v)
-              .map(([key, value]) => (
-                <Text key={key} style={styles.bullet}>
-                  · {key}: {value}
-                </Text>
-              ))}
+            {quoteSelections(quote).map(({ label, value }) => (
+              <Text key={label} style={styles.bullet}>
+                · {label}: {value}
+              </Text>
+            ))}
           </>
         ) : null}
 
