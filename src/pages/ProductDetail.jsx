@@ -160,10 +160,7 @@ function RelatedCard({ suite, liked, onLike }) {
         }
       }}
     >
-      <div
-        className="card-thumb-wrapper"
-        style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', marginBottom: 16 }}
-      >
+      <div className="card-thumb-wrapper">
         <div className="card-thumb" style={{ position: 'relative' }}>
           <img className="media-bitmap" src={suite.cardImage || suite.image} alt="" loading="lazy" />
           <div
@@ -339,7 +336,7 @@ function AppDetail({ suite, allApps }) {
   return (
     <div id="app-content" className="app-detail-module">
       <div className="container app-detail-wrapper">
-        <header className="app-header" style={{ border: 'none', marginBottom: 20 }}>
+        <header className="app-header" style={{ border: 'none', marginBottom: '1.25rem' }}>
           <div className="back-btn-container">
             <button type="button" className="back-link" aria-label="Back" title="Back" onClick={goBack}>
               <Icon name="chevron-left" />
@@ -382,7 +379,7 @@ function AppDetail({ suite, allApps }) {
             <nav
               className="app-nav"
               aria-label="App details"
-              style={{ marginBottom: 30, borderBottom: '1px solid var(--border-light)' }}
+              style={{ borderBottom: '1px solid var(--border-light)' }}
             >
               {TABS.map(({ id, label }) => (
                 <a
@@ -402,7 +399,7 @@ function AppDetail({ suite, allApps }) {
 
             {tab === 'overview' ? (
               <div id="tab-overview" className="tab-content active">
-                <div className="app-description" style={{ marginBottom: 30 }}>
+                <div className="app-description">
                   <div className="rich-text-body">
                     <p>{suite.job}</p>
                     <p>{suite.description}</p>
@@ -413,7 +410,7 @@ function AppDetail({ suite, allApps }) {
                     ) : null}
                   </div>
                 </div>
-                <div className="rich-content-section" style={{ marginBottom: 40 }}>
+                <div className="rich-content-section">
                   <h3>App features</h3>
                   <ul className="app-features-list">
                     {suite.does.map((item) => (
@@ -421,7 +418,7 @@ function AppDetail({ suite, allApps }) {
                     ))}
                   </ul>
                 </div>
-                <div className="system-requirements" style={{ marginTop: 30 }}>
+                <div className="system-requirements">
                   <div
                     className="bb-requirements-content"
                     style={{ fontSize: 'var(--text-body)', lineHeight: 1.6, color: '#d1d5db' }}
@@ -474,7 +471,7 @@ function AppDetail({ suite, allApps }) {
                     <textarea
                       id="faq-msg"
                       className="faq-input form-full"
-                      style={{ minHeight: 120 }}
+                      style={{ minHeight: '7.5rem' }}
                       placeholder="What would you like to know?"
                       aria-label="Your question"
                       value={question}
@@ -555,7 +552,7 @@ function AppDetail({ suite, allApps }) {
                 <div
                   id="apis-tab-container"
                   className="apis-list"
-                  style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
                 >
                   <EmptyState
                     title="No APIs listed"
@@ -608,8 +605,8 @@ function AppDetail({ suite, allApps }) {
                   Get App
                 </button>
               )}
-              <div className="secondary-actions" style={{ marginTop: 12, display: 'grid', gap: 8 }} />
-              <div className="bb-tags" style={{ marginBottom: 5 }}>
+              <div className="secondary-actions" style={{ marginTop: '0.75rem', display: 'grid', gap: '0.5rem' }} />
+              <div className="bb-tags" style={{ marginBottom: '0.3125rem' }}>
                 {tags.map((tag) => (
                   <span key={tag}>#{tag}</span>
                 ))}
@@ -635,8 +632,8 @@ function AppDetail({ suite, allApps }) {
           <div
             className="related-apps-container page-row"
             style={{
-              marginTop: 'var(--section-gap, 24px)',
-              paddingTop: 'var(--section-gap, 24px)',
+              marginTop: 'var(--section-gap, 1.5rem)',
+              paddingTop: 'var(--section-gap, 1.5rem)',
               borderTop: '1px solid var(--border-light)',
               width: '100%',
             }}

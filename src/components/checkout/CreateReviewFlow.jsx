@@ -83,7 +83,7 @@ export default function CreateReviewFlow({
   }
 
   return (
-    <div className="create-review-flow" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className="create-review-flow" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div className="create-review-flow-sheet">
         <div className="create-review-flow-header">
           <div className="create-review-flow-header-row">

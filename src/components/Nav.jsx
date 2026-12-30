@@ -125,12 +125,14 @@ export default function Nav() {
       return
     }
 
-    const maxWidth = Math.min(window.innerWidth - 27.2, 352)
+    // 1.7rem of side gutter and a 22rem cap, matching .nav__pill in App.css.
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const maxWidth = Math.min(window.innerWidth - 1.7 * rem, 22 * rem)
     const sheetHeight = sheet ? Math.ceil(sheet.scrollHeight) : 0
     setShell({
       width: Math.max(compactWidth, maxWidth),
       height: compactHeight + sheetHeight,
-      radius: 22,
+      radius: 1.375 * rem,
     })
   }, [closing, compactNav, menuOpen])
 

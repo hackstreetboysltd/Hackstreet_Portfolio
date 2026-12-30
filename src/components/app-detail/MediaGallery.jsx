@@ -14,7 +14,7 @@ export default function MediaGallery({ items }) {
   }
 
   return (
-    <div className="hero-carousel" style={{ marginBottom: 30 }}>
+    <div className="hero-carousel">
       <div className="main-media">
         {items.length > 1 ? (
           <>
