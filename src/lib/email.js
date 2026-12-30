@@ -15,8 +15,19 @@ async function post(kind, payload) {
   }
 }
 
+const pendingQuotes = new Set()
+
+/** Sends the quote; the API also saves it to the user's profile. */
 export function sendQuoteEmail(quote) {
-  return post('quote', { ...quoteInput(quote), reference: quote.reference })
+  const request = post('quote', { ...quoteInput(quote), reference: quote.reference })
+  const settled = request.catch(() => {}).finally(() => pendingQuotes.delete(settled))
+  pendingQuotes.add(settled)
+  return request
+}
+
+/** Resolves once quotes issued in this tab have finished sending. */
+export function quotesSettled() {
+  return Promise.all(pendingQuotes)
 }
 
 export function sendCollabRequest(payload) {

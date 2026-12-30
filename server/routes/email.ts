@@ -5,6 +5,7 @@ import type pg from 'pg'
 import type { Config } from '../lib/config.js'
 import { requireUser } from '../lib/session.js'
 import { companyEmail, emailConfigured, sendEmail, type EmailMessage } from '../lib/email.js'
+import { saveQuote } from '../lib/quotes.js'
 import { releaseEmailSend, reserveEmailSend, type EmailKind } from '../lib/emailLimit.js'
 import {
   QUOTE_REFERENCE_PATTERN,
@@ -99,6 +100,9 @@ export function emailRouter(pool: pg.Pool, config: Config, copyDelayMs = 1_100):
     }
 
     const user = req.user!
+    // The quote is issued to the user in the wizard even when email delivery fails.
+    await saveQuote(pool, user.id, quote).catch((err) => logFailure('quote_save_failed', err))
+
     const name = user.display_name || user.email
     const body = formatQuoteEmailBody(quote)
     const sent = await deliver(res, 'quote', user.id, {
