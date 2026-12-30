@@ -216,8 +216,8 @@
 
 .service-row__items {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: 0.45rem var(--gap-lg);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;

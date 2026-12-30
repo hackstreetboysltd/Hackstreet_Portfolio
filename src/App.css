@@ -2628,14 +2628,6 @@ button.quote-wizard__step {
   color: var(--quote-muted);
 }
 
-.quote-wizard__email-hint {
-  margin: 0 0 0.625rem;
-  font-size: 0.8rem;
-  text-align: center;
-  color: var(--quote-muted);
-  overflow-wrap: anywhere;
-}
-
 .quote-wizard__foot {
   flex-shrink: 0;
   padding: clamp(0.5rem, 2svh, 0.875rem) var(--modal-pad) 0;
