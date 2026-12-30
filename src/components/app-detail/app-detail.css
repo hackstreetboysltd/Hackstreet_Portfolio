@@ -1341,6 +1341,18 @@
   text-overflow: ellipsis;
 }
 
+.app-detail-module .bb-app-brand {
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: #9ca3af;
+  font-family: var(--font-ui), "Outfit", sans-serif;
+  margin-bottom: 6px;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .app-detail-module .bb-rating {
   display: flex;
   flex-direction: column;

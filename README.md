@@ -51,7 +51,7 @@ npm run preview
 
 ## API, checkout, and admin
 
-The site uses Vercel serverless (`api/`) with Postgres for apps, Google sign-in, Paystack M-Pesa checkout, and `/admin`.
+The site uses one Vercel serverless entry (`api/index.ts`) with API code in `server/`, plus Postgres for apps, Google sign-in, Paystack M-Pesa checkout, and `/admin`. Helpers must stay out of `api/` so Hobby deploys stay under the 12-function limit.
 
 ### Postgres (local)
 
@@ -75,14 +75,16 @@ vercel link
 vercel integration add neon --plan free_v3 -m region=fra1 -m auth=false --name hackstreet-portfolio-pg
 ```
 
-2. Set the rest of the env on Vercel (`SESSION_SECRET`, Google OAuth, `STAFF_EMAILS`, `PUBLIC_APP_URL`, payments).
-3. `GOOGLE_REDIRECT_URI` must be `https://<host>/api/auth/google/callback` (that route hands off to `/auth/google` on the SPA).
+2. Set the rest of the env on Vercel (`SESSION_SECRET`, Google OAuth, `STAFF_EMAILS`, `PUBLIC_APP_URL`, payments). Production `GOOGLE_REDIRECT_URI` must be `https://hackstreet-portfolio.vercel.app/api/auth/google/callback` and `PUBLIC_APP_URL` must be `https://hackstreet-portfolio.vercel.app`.
+3. In Google Cloud, allow both callback URIs: `https://hackstreet-portfolio.vercel.app/api/auth/google/callback` and `http://127.0.0.1:5173/api/auth/google/callback`. Local `.env` should use the localhost URI so sign-in returns to the same origin that stored PKCE state. The callback route hands off to `/auth/google` on the SPA.
 
 On the first serverless cold start after deploy, tracked SQL in `db/migrations/` runs once (`schema_migrations`), and catalog apps seed when the `apps` table is empty. Add new schema changes as `002_…sql`, not by editing `001_init.sql` on a live DB.
 
 ### Local API
 
 `npm run dev:api` loads `.env` automatically. Vite proxies `/api` to port 3001.
+
+Local Google sign-in needs `GOOGLE_REDIRECT_URI=http://127.0.0.1:5173/api/auth/google/callback` and `PUBLIC_APP_URL=http://127.0.0.1:5173`.
 
 Set `PAYMENT_PROVIDER=mock` for checkout without Paystack; use `paystack` + `PAYSTACK_SECRET_KEY` in production.
 

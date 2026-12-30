@@ -1,5 +1,14 @@
 export function searchableText(suite) {
-  return [suite.name, ...(suite.aliases ?? []), suite.job, suite.description, suite.audience, suite.sector, ...suite.does]
+  return [
+    suite.name,
+    suite.brandName,
+    ...(suite.aliases ?? []),
+    suite.job,
+    suite.description,
+    suite.audience,
+    suite.sector,
+    ...suite.does,
+  ]
     .join(' ')
     .toLowerCase()
 }

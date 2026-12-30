@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, formatKsh } from '../../lib/api'
 import { useSession } from '../../context/SessionContext'
+import { officialName } from '../../data/suites'
 import CreateReviewFlow, { CreateReviewField, CreateReviewRow } from './CreateReviewFlow'
 
 const STEPS = [
@@ -25,6 +26,7 @@ export default function GetAppFlow({ app, onClose, onPaid }) {
   const [externalError, setExternalError] = useState('')
 
   const purchasable = app.priceKsh != null && app.priceKsh >= 10
+  const productName = officialName(app)
 
   const validateStep = (step, { reason }) => {
     if (step.id === 'details') {
@@ -99,11 +101,11 @@ export default function GetAppFlow({ app, onClose, onPaid }) {
         submitLabel={app.launchUrl ? 'Launch app' : 'Done'}
         renderDetails={() => (
           <>
-            <p>Your purchase of {app.name} is confirmed. We emailed your receipt and next steps.</p>
+            <p>Your purchase of {productName} is confirmed. We emailed your receipt and next steps.</p>
             {app.launchUrl ? (
               <p>
                 <a href={app.launchUrl} target="_blank" rel="noreferrer">
-                  Open {app.name}
+                  Open {productName}
                 </a>
               </p>
             ) : null}
@@ -155,7 +157,7 @@ export default function GetAppFlow({ app, onClose, onPaid }) {
       )}
       renderReview={() => (
         <>
-          <CreateReviewRow label="App" value={app.name} />
+          <CreateReviewRow label="App" value={productName} />
           <CreateReviewRow label="Price" value={formatKsh(app.priceKsh)} />
           <CreateReviewRow label="Buyer" value={user?.displayName || user?.email} />
           <CreateReviewRow label="Email" value={user?.email} />
