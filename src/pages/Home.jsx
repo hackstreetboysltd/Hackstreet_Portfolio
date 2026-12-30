@@ -20,7 +20,8 @@ const GALLERY_SCALE_TO = 1.52
 const CLOSE_SCALE_TO = 1.62
 const SECTOR_STAGE_START = 4
 const CLOSE_STAGE = SECTOR_STAGE_START + sectors.length
-const COMPACT_QUERY = '(max-width: 599px)'
+// Narrow or short screens stack the story instead of pinning it.
+const COMPACT_QUERY = '(max-width: 599px), (max-height: 500px)'
 
 function useCompact() {
   const [compact, setCompact] = useState(() => window.matchMedia(COMPACT_QUERY).matches)

@@ -38,7 +38,8 @@ export default function AuthSigningStub({
   const headingId = 'auth-signing-title'
 
   const shell = (
-    <div className={`auth-signing${rich ? '' : ' auth-signing--solo'}`}>
+    <div className={`auth-signing${rich ? '' : ' auth-signing--solo'}`}
+      data-lenis-prevent={rich || undefined}>
       <article
         className={`auth-hold${rich ? ' auth-hold--rich' : ' auth-hold--solo'}`}
         aria-labelledby={headingId}

@@ -2,41 +2,43 @@
   --profile-border: rgba(255, 255, 255, 0.08);
   --profile-muted: rgba(255, 255, 255, 0.52);
   --profile-card: rgba(255, 255, 255, 0.02);
-  padding: clamp(5.5rem, 12vw, 6.5rem) var(--page-pad, 1.1rem) 3rem;
+  padding: calc(var(--nav-h) + var(--section-top)) var(--gutter) var(--section-bottom);
 }
 
 .profile-page .profile-container {
   width: 100%;
-  max-width: 1100px;
+  max-width: 68.75rem;
   margin: 0 auto;
 }
 
 .profile-page .profile-layout {
   display: grid;
-  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  gap: 2rem;
+  grid-template-columns: clamp(14rem, 24vw, 17.5rem) minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
   align-items: stretch;
 }
 
 .profile-page .profile-sidebar {
   background: var(--profile-card);
   border: 1px solid var(--profile-border);
-  border-radius: 24px;
-  padding: 2.25rem 1.75rem;
+  border-radius: 1.5rem;
+  min-width: 0;
+  padding: clamp(1.5rem, 3vw, 2.25rem) var(--card-pad);
   text-align: center;
   backdrop-filter: blur(10px);
 }
 
 .profile-page .avatar-container {
   position: relative;
-  width: 7.5rem;
-  height: 7.5rem;
+  --avatar: clamp(5.5rem, 14vmin, 7.5rem);
+  width: var(--avatar);
+  height: var(--avatar);
   margin: 0 auto 1.25rem;
 }
 
 .profile-page .pulse-ring {
   position: absolute;
-  inset: -8px;
+  inset: -0.5rem;
   border-radius: 50%;
   border: 2px solid rgba(201, 162, 106, 0.35);
   animation: profilePulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -71,7 +73,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  font-size: calc(var(--avatar) * 0.27);
   font-weight: 700;
   color: #f4f4f5;
   background: #1a1a1e;
@@ -80,7 +82,8 @@
 }
 
 .profile-page .profile-display-name {
-  font-size: 1.35rem;
+  font-size: clamp(1.2rem, calc(1.1rem + 0.3vw), 1.4rem);
+  overflow-wrap: anywhere;
   font-weight: 600;
   margin: 0 0 0.35rem;
 }
@@ -117,7 +120,7 @@
 }
 
 .profile-page .profile-main {
-  --profile-main-pad: 2rem;
+  --profile-main-pad: clamp(1.1rem, calc(0.7rem + 1.5vw), 2rem);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -126,16 +129,17 @@
   overflow: hidden;
   background: var(--profile-card);
   border: 1px solid var(--profile-border);
-  border-radius: 24px;
+  border-radius: 1.5rem;
   backdrop-filter: blur(10px);
 }
 
 .profile-page .profile-main__header {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   min-height: 3.5rem;
   padding: 0.75rem var(--profile-main-pad);
   border-bottom: 1px solid var(--profile-border);
@@ -229,7 +233,7 @@
 
 .profile-page .app-table th:nth-child(2),
 .profile-page .app-table__status {
-  padding-inline: 1rem;
+  padding-inline: clamp(0.5rem, 1.2vw, 1rem);
 }
 
 .profile-page .app-status {
@@ -300,19 +304,19 @@
 
 @media (max-width: 768px) {
   .profile-page .profile-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-page .avatar-container {
+    display: none;
   }
 
   .profile-page .profile-main {
-    height: 24rem;
+    height: clamp(18rem, 60svh, 32rem);
   }
 }
 
 @media (max-width: 600px) {
-  .profile-page .profile-main {
-    --profile-main-pad: 1.25rem;
-  }
-
   .profile-page .profile-main__body:has(.app-table) {
     padding-top: 0;
   }
