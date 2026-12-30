@@ -8,7 +8,7 @@ import SuccessCheck from '../components/app-detail/SuccessCheck'
 import MediaGallery from '../components/app-detail/MediaGallery'
 import '../components/app-detail/app-detail.css'
 import { officialName, sectorPath } from '../data/suites'
-import { companyEmail } from '../lib/email'
+import { companyEmail, sendProductQuestion } from '../lib/email'
 import { formatKsh } from '../lib/api'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { useApp, useApps } from '../hooks/useApps'
@@ -218,6 +218,7 @@ function AppDetail({ suite, allApps }) {
   const [question, setQuestion] = useState('')
   const [questionError, setQuestionError] = useState('')
   const [questionSent, setQuestionSent] = useState(false)
+  const [questionBusy, setQuestionBusy] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const ratingValue = rating?.score || 0
@@ -293,17 +294,24 @@ function AppDetail({ suite, allApps }) {
     }
   }
 
-  const sendQuestion = () => {
+  const sendQuestion = async () => {
+    if (questionBusy) return
     const text = question.trim()
     if (text.length < 5) {
       setQuestionError('Please enter a valid question.')
       return
     }
     setQuestionError('')
-    const subject = encodeURIComponent(`Question about ${suite.name}`)
-    window.location.href = `mailto:${companyEmail}?subject=${subject}&body=${encodeURIComponent(text)}`
-    setQuestion('')
-    setQuestionSent(true)
+    setQuestionBusy(true)
+    try {
+      await sendProductQuestion({ appSlug: suite.slug, appName: suite.name, question: text })
+      setQuestion('')
+      setQuestionSent(true)
+    } catch (err) {
+      setQuestionError(err.message)
+    } finally {
+      setQuestionBusy(false)
+    }
   }
 
   const displayScore = hoverScore || score
@@ -470,12 +478,18 @@ function AppDetail({ suite, allApps }) {
                       placeholder="What would you like to know?"
                       aria-label="Your question"
                       value={question}
+                      maxLength={2000}
                       onChange={(event) => setQuestion(event.target.value)}
                       disabled={questionSent}
                     />
                     {!questionSent ? (
-                      <button type="button" className="btn-submit-faq" onClick={sendQuestion}>
-                        Send Question
+                      <button
+                        type="button"
+                        className="btn-submit-faq"
+                        disabled={questionBusy}
+                        onClick={sendQuestion}
+                      >
+                        {questionBusy ? 'Sending…' : 'Send Question'}
                       </button>
                     ) : null}
                   </div>
@@ -486,8 +500,7 @@ function AppDetail({ suite, allApps }) {
                   ) : null}
                   {questionSent ? (
                     <div className="faq-success" role="status" style={{ display: 'block' }}>
-                      <Icon name="check-circle" /> Your question is ready in your email app. Send it
-                      from there and we&apos;ll reply.
+                      <Icon name="check-circle" /> Your question was sent. We&apos;ll reply by email.
                     </div>
                   ) : null}
                 </div>

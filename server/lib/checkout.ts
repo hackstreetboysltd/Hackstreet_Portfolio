@@ -93,7 +93,7 @@ export async function applyPaymentSuccess(
     )
     const m = meta[0]
     if (m) {
-      void sendReceiptEmail(config, {
+      await sendReceiptEmail(config, {
         toEmail: m.email,
         buyerName: m.display_name ?? m.email,
         appName: m.app_name,

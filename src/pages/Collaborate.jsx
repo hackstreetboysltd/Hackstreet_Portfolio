@@ -54,9 +54,9 @@ export default function Collaborate() {
               type: 'select',
               options: targets,
             },
-            { name: 'name', label: 'Your name', autoComplete: 'name' },
-            { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
-            { name: 'message', label: 'What should we know?', type: 'textarea' },
+            { name: 'name', label: 'Your name', autoComplete: 'name', maxLength: 120 },
+            { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', maxLength: 254 },
+            { name: 'message', label: 'What should we know?', type: 'textarea', maxLength: 4000 },
           ]}
         />
       </section>

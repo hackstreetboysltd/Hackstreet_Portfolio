@@ -6,15 +6,10 @@ import './customServices.css'
 const scaleWeeks = Math.max(...customServices.map((service) => service.timelineWeeks[1]))
 
 export default function CustomServiceList({ onGetQuote, onPreview }) {
-  const [openIds, setOpenIds] = useState(() => new Set())
+  const [openId, setOpenId] = useState(null)
 
   const toggle = (id) => {
-    setOpenIds((current) => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+    setOpenId((current) => (current === id ? null : id))
   }
 
   return (
@@ -26,7 +21,7 @@ export default function CustomServiceList({ onGetQuote, onPreview }) {
             key={service.id}
             service={service}
             scaleWeeks={scaleWeeks}
-            expanded={openIds.has(service.id)}
+            expanded={openId === service.id}
             onToggle={() => toggle(service.id)}
             onGetQuote={() => onGetQuote(service.id)}
             onPreview={() => onPreview?.(index)}

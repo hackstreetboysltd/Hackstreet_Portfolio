@@ -2330,39 +2330,26 @@ button.btn {
   }
 }
 
-.quote-wizard-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgba(4, 12, 28, 0.72);
-  backdrop-filter: blur(6px);
-}
-
-.quote-wizard {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  width: min(42rem, 100%);
-  max-height: min(90vh, 52rem);
-  border: 1px solid rgba(245, 244, 238, 0.14);
-  border-radius: 1.35rem;
-  background: rgba(11, 34, 75, 0.96);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+/* Overlay, card surface, and Back button come from the .auth-modal-* styles. */
+.auth-modal-card.quote-wizard {
+  --quote-line: rgba(255, 255, 255, 0.12);
+  --quote-field: rgba(255, 255, 255, 0.04);
+  --quote-muted: #9ca3af;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 480px);
+  max-height: min(100%, 52rem);
+  padding-inline: 0;
   outline: none;
 }
 
 .quote-wizard__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 1.35rem 0.75rem;
+  padding: 0 24px;
+  text-align: center;
 }
 
 .quote-wizard__eyebrow {
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.4rem;
   font-family: var(--mono);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
@@ -2371,69 +2358,135 @@ button.btn {
 }
 
 .quote-wizard__head h2 {
-  margin: 0;
+  margin: 0 0 10px;
   font-size: 1.35rem;
+  line-height: 1.2;
 }
 
-.quote-wizard__close {
-  width: 2.25rem;
-  height: 2.25rem;
-  font-size: 1.35rem;
-  line-height: 1;
-  color: var(--cream-text);
+.quote-wizard__stepper {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  box-sizing: content-box;
+  width: calc(100% - 48px);
+  max-width: 20rem;
+  padding: 0 24px 10px;
+}
+
+.quote-wizard__prev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
-  border: 1px solid rgba(245, 244, 238, 0.2);
-  border-radius: 999px;
   cursor: pointer;
+  transition: background 160ms ease, opacity 160ms ease;
+}
+
+.quote-wizard__prev:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.quote-wizard__prev:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .quote-wizard__steps {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   margin: 0;
-  padding: 0 1.35rem 0.75rem;
+  padding: 0;
   list-style: none;
 }
 
 .quote-wizard__steps li {
   flex: 1;
-  padding: 0.45rem 0.55rem;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
-  color: rgba(245, 244, 238, 0.45);
-  border: 1px solid rgba(245, 244, 238, 0.1);
-  border-radius: 999px;
+  min-width: 0;
 }
 
-.quote-wizard__steps li.is-active {
-  color: var(--navy);
+/* The bar is 6px tall; the taller box gives completed steps a usable tap target. */
+.quote-wizard__step {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.quote-wizard__step::before {
+  content: '';
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  transition: background 160ms ease;
+}
+
+.quote-wizard__steps li.is-active .quote-wizard__step::before {
   background: var(--gold);
-  border-color: transparent;
+}
+
+button.quote-wizard__step {
+  cursor: pointer;
+}
+
+.quote-wizard__steps li.is-active button.quote-wizard__step:hover::before {
+  background: var(--gold-btn);
+}
+
+.quote-wizard__step:focus-visible {
+  outline-offset: 0;
+}
+
+.quote-wizard__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .quote-wizard__body {
+  flex: 1 1 auto;
   min-height: 0;
-  padding: 0 1.35rem 1rem;
-  overflow: auto;
+  padding: 6px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
 .quote-wizard__fieldset {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
 .quote-wizard__fieldset legend {
+  width: 100%;
   margin-bottom: 0.85rem;
+  padding: 0;
   font-weight: 600;
+  text-align: center;
 }
 
 .quote-wizard__choices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
 }
 
@@ -2443,13 +2496,19 @@ button.btn {
   padding: 0.9rem 1rem;
   text-align: left;
   color: inherit;
-  background: rgba(8, 22, 48, 0.5);
-  border: 1px solid rgba(245, 244, 238, 0.14);
+  background: var(--quote-field);
+  border: 1px solid var(--quote-line);
   border-radius: 1rem;
   cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.quote-wizard__choice:hover {
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .quote-wizard__choice.is-selected {
+  background: rgba(213, 183, 119, 0.1);
   border-color: var(--gold);
   box-shadow: 0 0 0 1px var(--gold);
 }
@@ -2460,27 +2519,62 @@ button.btn {
 
 .quote-wizard__choice-hint {
   font-size: 0.85rem;
-  color: var(--cream-text);
+  color: var(--quote-muted);
 }
 
 .quote-wizard__form-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.85rem;
 }
 
+.quote-wizard .request-form__field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.8rem;
+  background: var(--quote-field);
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.quote-wizard .filter-select input {
+  padding-right: 2.4rem;
+}
+
+.quote-wizard .filter-select.is-open input {
+  border-color: rgba(213, 183, 119, 0.55);
+}
+
+.quote-wizard .filter-select__list {
+  max-height: 13rem;
+  background: #151c2e;
+  overscroll-behavior: contain;
+}
+
 .quote-wizard__addons {
+  min-width: 0;
   margin: 0.5rem 0 0;
   padding: 0.75rem 0 0;
   border: 0;
-  border-top: 1px solid rgba(245, 244, 238, 0.12);
+  border-top: 1px solid var(--quote-line);
+}
+
+.quote-wizard__addons legend {
+  padding-right: 0.6rem;
+  font-weight: 600;
 }
 
 .quote-wizard__addons ul {
-  margin: 0.5rem 0 0;
+  margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.7rem;
 }
 
 .quote-wizard__addon {
@@ -2490,15 +2584,46 @@ button.btn {
   cursor: pointer;
 }
 
+.quote-wizard__addon input,
+.quote-wizard__suboption input {
+  flex-shrink: 0;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--gold);
+}
+
 .quote-wizard__addon strong {
   display: block;
+  font-size: 0.92rem;
 }
 
 .quote-wizard__addon small {
   display: block;
   margin-top: 0.15rem;
-  color: var(--cream-text);
+  color: var(--quote-muted);
   font-size: 0.82rem;
+}
+
+.quote-wizard__suboptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.6rem 0 0.25rem 0.5rem;
+  padding: 0.15rem 0 0.15rem 1.1rem;
+  border-left: 1px solid rgba(227, 201, 158, 0.35);
+}
+
+.quote-wizard__suboption {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.quote-wizard__suboption input {
+  margin: 0;
 }
 
 .quote-summary {
@@ -2506,7 +2631,7 @@ button.btn {
   padding: 1rem;
   border: 1px solid rgba(227, 201, 158, 0.35);
   border-radius: 1rem;
-  background: rgba(8, 22, 48, 0.55);
+  background: var(--quote-field);
 }
 
 .quote-summary__label {
@@ -2520,83 +2645,152 @@ button.btn {
 
 .quote-summary__range {
   margin: 0.35rem 0 0.25rem;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .quote-summary__meta {
   margin: 0 0 0.75rem;
   font-size: 0.82rem;
-  color: var(--cream-text);
+  color: var(--quote-muted);
 }
 
 .quote-summary__lines {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
 }
 
 .quote-summary__lines li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.35rem 0;
-  border-top: 1px solid rgba(245, 244, 238, 0.1);
+  gap: 0.15rem 1rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--quote-line);
+}
+
+.quote-summary__lines li span:last-child {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.quote-summary__options {
+  display: block;
+  color: var(--quote-muted);
+  font-size: 0.8rem;
 }
 
 .quote-summary__note {
   margin: 0.75rem 0 0;
   font-size: 0.82rem;
-  color: var(--cream-text);
+  color: var(--quote-muted);
 }
 
 .quote-wizard__summary-step {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
-.quote-wizard__quote-actions {
+.quote-wizard__summary-step .quote-wizard__suboptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.6rem 0 0.25rem 0.5rem;
+  padding: 0.15rem 0 0.15rem 1.1rem;
+  border-left: 1px solid rgba(227, 201, 158, 0.35);
+}
+
+.quote-wizard__suboption {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 0.55rem;
+  align-items: center;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.quote-wizard__suboption input {
+  margin: 0;
+}
+
+.quote-summary {
+  margin-top: 0;
+}
+
+.quote-wizard .btn {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: normal;
+  text-align: center;
 }
 
 .quote-wizard__email {
   display: grid;
   gap: 0.65rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(245, 244, 238, 0.12);
+  padding-top: 1rem;
+  border-top: 1px solid var(--quote-line);
 }
 
-.quote-wizard__email-lead {
+.quote-wizard__email-status {
   margin: 0;
-  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.quote-wizard__email-status[role='status'] {
+  color: var(--quote-muted);
+}
+
+.quote-wizard__email-hint {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--quote-muted);
+  overflow-wrap: anywhere;
 }
 
 .quote-wizard__foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.85rem 1.35rem 1.15rem;
-  border-top: 1px solid rgba(245, 244, 238, 0.12);
+  flex-shrink: 0;
+  padding: 14px 24px 0;
 }
 
-@media (max-width: 900px) {
-  .quote-wizard-overlay {
-    padding: 0;
-    place-items: stretch;
+.quote-wizard__foot .form-error {
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.quote-wizard__foot .auth-modal-back {
+  margin-top: 8px;
+}
+
+@media (max-width: 400px) {
+  .auth-modal-overlay.quote-wizard-overlay {
+    padding: 16px;
   }
 
-  .quote-wizard {
-    width: 100%;
-    max-height: none;
-    height: 100%;
-    border-radius: 0;
+  .quote-wizard__stepper {
+    width: calc(100% - 36px);
   }
 
-  .quote-wizard__choices {
-    grid-template-columns: 1fr;
+  .quote-wizard__head,
+  .quote-wizard__stepper,
+  .quote-wizard__body,
+  .quote-wizard__foot {
+    padding-inline: 18px;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .quote-wizard__choice,
+  .quote-wizard__prev,
+  .quote-wizard__step::before {
+    transition: none;
+  }
+}

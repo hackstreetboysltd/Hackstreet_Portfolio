@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import CatalogSearch from '../components/CatalogSearch'
 import PhotoStage from '../components/PhotoStage'
 import SectorCard from '../components/SectorCard'
@@ -25,6 +25,7 @@ export default function Products() {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [quoteServiceId, setQuoteServiceId] = useState(null)
+  const closeQuote = useCallback(() => setQuoteServiceId(null), [])
 
   const groups = useMemo(() => {
     const matched = suites.filter((suite) => matchesQuery(suite, query))
@@ -128,7 +129,7 @@ export default function Products() {
       </section>
 
       {quoteServiceId ? (
-        <QuoteWizard serviceId={quoteServiceId} onClose={() => setQuoteServiceId(null)} />
+        <QuoteWizard serviceId={quoteServiceId} onClose={closeQuote} />
       ) : null}
     </>
   )

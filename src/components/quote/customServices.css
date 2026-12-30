@@ -1,7 +1,8 @@
 .service-list {
   --row-pad: 1.5rem;
   --row-gap: 1.5rem;
-  --chevron: 1.75rem;
+  --chevron: 1rem;
+  --chevron-gap: 1rem;
   --line: rgba(245, 244, 238, 0.12);
   width: min(100%, 72rem);
   margin-inline: auto;
@@ -45,7 +46,7 @@
 .service-row__head {
   position: relative;
   display: grid;
-  grid-template-columns: var(--chevron) 15.5rem minmax(0, 1fr) 9.5rem 8.5rem;
+  grid-template-columns: auto 15.5rem minmax(0, 1fr) 9.5rem 8.5rem;
   grid-template-areas: 'chevron title summary timeline quote';
   align-items: center;
   column-gap: var(--row-gap);
@@ -55,39 +56,37 @@
 
 .service-row__chevron {
   grid-area: chevron;
-  position: relative;
+  display: grid;
+  place-items: center;
   width: var(--chevron);
   height: var(--chevron);
-  border: 1px solid rgba(245, 244, 238, 0.28);
-  border-radius: 50%;
-  color: var(--cream-text);
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  /* Pulls the title closer to the icon than the shared column gap allows. */
+  margin-right: calc(var(--chevron-gap) - var(--row-gap));
+  color: rgba(245, 244, 238, 0.55);
+  transition: color 160ms ease;
 }
 
-.service-row__chevron::before,
 .service-row__chevron::after {
   content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0.7rem;
-  height: 1.5px;
-  background: currentColor;
-  transform: translate(-50%, -50%);
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.12rem) rotate(45deg);
   transition: transform 200ms ease;
 }
 
-.service-row__chevron::after {
-  transform: translate(-50%, -50%) rotate(90deg);
+.service-row:not(.is-open):has(.service-row__toggle:focus-visible) .service-row__chevron {
+  color: var(--cream-text);
 }
 
 .service-row.is-open .service-row__chevron {
-  border-color: var(--gold);
   color: var(--gold);
 }
 
 .service-row.is-open .service-row__chevron::after {
-  transform: translate(-50%, -50%) rotate(0deg);
+  transform: translateY(0.12rem) rotate(225deg);
 }
 
 .service-row__title {
@@ -183,9 +182,8 @@
     background: rgba(25, 60, 119, 0.6);
   }
 
-  .service-row:hover .service-row__chevron {
-    border-color: var(--gold);
-    color: var(--gold);
+  .service-row:not(.is-open):hover .service-row__chevron {
+    color: var(--cream-text);
   }
 
   .service-row:hover .service-row__quote {
@@ -198,7 +196,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem 3rem;
-  padding: 0.5rem var(--row-pad) 1.5rem calc(var(--row-pad) + var(--chevron) + var(--row-gap));
+  padding: 0.5rem var(--row-pad) 1.5rem calc(var(--row-pad) + var(--chevron) + var(--chevron-gap));
   animation: service-row-reveal 200ms ease;
 }
 
@@ -270,7 +268,7 @@
   }
 
   .service-row__head {
-    grid-template-columns: var(--chevron) minmax(0, 1fr) 9.5rem 8.5rem;
+    grid-template-columns: auto minmax(0, 1fr) 9.5rem 8.5rem;
     grid-template-areas:
       'chevron title timeline quote'
       'chevron summary timeline quote';
@@ -296,6 +294,7 @@
 
   .service-row__chevron {
     justify-self: end;
+    margin-right: 0;
   }
 
   .service-row__title {
@@ -329,7 +328,6 @@
 @media (prefers-reduced-motion: reduce) {
   .service-row,
   .service-row__chevron,
-  .service-row__chevron::before,
   .service-row__chevron::after,
   .btn.service-row__quote {
     transition: none;

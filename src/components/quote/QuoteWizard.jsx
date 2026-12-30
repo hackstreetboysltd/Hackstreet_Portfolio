@@ -1,25 +1,42 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import FilterSelect from '../FilterSelect'
 import {
-  addonsForIds,
+  addonsForService,
   clientTypeOptions,
   getCustomService,
-  individualBudgetOptions,
   individualTimelineOptions,
   organizationComplianceOptions,
   organizationIntegrationOptions,
   organizationUserCountOptions,
 } from '../../data/customServices'
-import { formatQuoteEmailBody, buildQuote } from '../../lib/quoteCalculator'
-import { sendCollabRequest } from '../../lib/email'
+import { buildQuote, quoteInput } from '../../lib/quoteCalculator'
+import { companyEmail, sendQuoteEmail } from '../../lib/email'
+import { getLenis } from '../../lib/motion'
 import { useSession } from '../../context/SessionContext'
 import QuoteSummary from './QuoteSummary'
 
 const STEPS = ['client', 'details', 'summary']
+const STEP_TITLES = ['Client', 'Details', 'Quote']
+const FOCUSABLE = 'button:not(:disabled):not([tabindex="-1"]), input:not(:disabled)'
+
+/** Safari does not focus buttons on click, so fall back to the service's quote button. */
+function findTrigger(service) {
+  const active = document.activeElement
+  if (active && active !== document.body && active.id !== 'main-content') return active
+  if (!service) return null
+  const label = `Get quotation for ${service.title}`
+  return [...document.querySelectorAll('.service-row__quote')].find(
+    (button) => button.getAttribute('aria-label') === label,
+  )
+}
 
 export default function QuoteWizard({ serviceId, onClose }) {
   const titleId = useId()
+  const eyebrowId = `${titleId}-eyebrow`
   const dialogRef = useRef(null)
+  const bodyRef = useRef(null)
+  const pressedInside = useRef(false)
   const { user } = useSession()
   const service = getCustomService(serviceId)
 
@@ -27,30 +44,63 @@ export default function QuoteWizard({ serviceId, onClose }) {
   const [clientType, setClientType] = useState('')
   const [answers, setAnswers] = useState({})
   const [addonIds, setAddonIds] = useState([])
-  const [contactName, setContactName] = useState('')
-  const [contactEmail, setContactEmail] = useState('')
+  const [addonOptions, setAddonOptions] = useState({})
   const [busyPdf, setBusyPdf] = useState(false)
-  const [busyEmail, setBusyEmail] = useState(false)
-  const [emailSent, setEmailSent] = useState(false)
+  // Issued quotes and their email status, keyed by the choices behind them.
+  const issuedRef = useRef(new Map())
+  const [issuedKey, setIssuedKey] = useState('')
+  const [emailStatus, setEmailStatus] = useState({})
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const prev = document.body.style.overflow
+    const trigger = findTrigger(getCustomService(serviceId))
+    const lenis = getLenis()
+    const prevOverflow = document.body.style.overflow
+    lenis?.stop()
     document.body.style.overflow = 'hidden'
-    dialogRef.current?.focus()
+    dialogRef.current?.focus({ preventScroll: true })
     return () => {
-      document.body.style.overflow = prev
+      document.body.style.overflow = prevOverflow
+      lenis?.start()
+      trigger?.focus({ preventScroll: true })
     }
-  }, [])
+  }, [serviceId])
 
   useEffect(() => {
-    if (user) {
-      setContactName(user.displayName || '')
-      setContactEmail(user.email || '')
+    const onKey = (event) => {
+      // An open dropdown handles Escape itself and marks the event as handled.
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return
+      const items = [...dialogRef.current.querySelectorAll(FOCUSABLE)]
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      const outside = active === dialogRef.current || !dialogRef.current.contains(active)
+      if (event.shiftKey && (outside || active === first)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (outside || active === last)) {
+        event.preventDefault()
+        first.focus()
+      }
     }
-  }, [user])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
-  const quote = useMemo(() => {
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+    // The control that changed steps may have unmounted.
+    if (dialogRef.current && !dialogRef.current.contains(document.activeElement)) {
+      dialogRef.current.focus({ preventScroll: true })
+    }
+  }, [stepIndex])
+
+  const draft = useMemo(() => {
     if (!service || !clientType || stepIndex < 1) return null
     try {
       return buildQuote({
@@ -58,25 +108,58 @@ export default function QuoteWizard({ serviceId, onClose }) {
         clientType,
         answers,
         selectedAddonIds: addonIds,
+        addonOptions,
+        contactEmail: companyEmail,
       })
     } catch {
       return null
     }
-  }, [service, clientType, answers, addonIds, stepIndex])
+  }, [service, clientType, answers, addonIds, addonOptions, stepIndex])
 
   if (!service) return null
 
-  const availableAddons = addonsForIds(service.addonIds)
+  const availableAddons = addonsForService(service, clientType)
   const step = STEPS[stepIndex]
+  const draftKey = draft ? JSON.stringify(quoteInput(draft)) : ''
+  const quote =
+    step === 'summary' ? issuedRef.current.get(issuedKey) : issuedRef.current.get(draftKey) || draft
+  const delivery = emailStatus[issuedKey]
+  const recipient = user?.email || ''
 
   const setAnswer = (name, value) => {
     setAnswers((current) => ({ ...current, [name]: value }))
   }
 
   const toggleAddon = (id) => {
-    setAddonIds((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    )
+    setError('')
+    if (addonIds.includes(id)) {
+      setAddonIds(addonIds.filter((item) => item !== id))
+      setAddonOptions(({ [id]: _removed, ...rest }) => rest)
+    } else {
+      setAddonIds([...addonIds, id])
+    }
+  }
+
+  const toggleOption = (id, option) => {
+    setError('')
+    setAddonOptions((current) => {
+      const picked = current[id] || []
+      return {
+        ...current,
+        [id]: picked.includes(option) ? picked.filter((item) => item !== option) : [...picked, option],
+      }
+    })
+  }
+
+  const sendEmail = async (key) => {
+    const mark = (status) => setEmailStatus((current) => ({ ...current, [key]: status }))
+    mark({ state: 'sending' })
+    try {
+      await sendQuoteEmail(issuedRef.current.get(key))
+      mark({ state: 'sent' })
+    } catch (err) {
+      mark({ state: 'failed', error: err instanceof Error ? err.message : 'Could not send email.' })
+    }
   }
 
   const canAdvanceFromClient = Boolean(clientType)
@@ -87,8 +170,11 @@ export default function QuoteWizard({ serviceId, onClose }) {
 
   const goNext = () => {
     setError('')
-    if (step === 'client' && !canAdvanceFromClient) return
-    if (step === 'details' && !canAdvanceFromDetails) {
+    if (step === 'client') {
+      if (canAdvanceFromClient) setStepIndex(1)
+      return
+    }
+    if (!canAdvanceFromDetails) {
       setError(
         clientType === 'organization'
           ? 'Add your organization name and expected number of users.'
@@ -96,13 +182,27 @@ export default function QuoteWizard({ serviceId, onClose }) {
       )
       return
     }
-    setStepIndex((i) => Math.min(i + 1, STEPS.length - 1))
+    const incomplete = availableAddons.find(
+      (addon) => addon.options && addonIds.includes(addon.id) && !addonOptions[addon.id]?.length,
+    )
+    if (incomplete) {
+      setError(`Choose at least one option under ${incomplete.label}, or untick it.`)
+      return
+    }
+    if (!draft) return
+    if (!issuedRef.current.has(draftKey)) issuedRef.current.set(draftKey, draft)
+    setIssuedKey(draftKey)
+    setStepIndex(2)
+    const previous = emailStatus[draftKey]?.state
+    if (previous !== 'sending' && previous !== 'sent') void sendEmail(draftKey)
   }
 
-  const goBack = () => {
+  const goToStep = (index) => {
     setError('')
-    setStepIndex((i) => Math.max(i - 1, 0))
+    setStepIndex(index)
   }
+
+  const goBack = () => goToStep(Math.max(stepIndex - 1, 0))
 
   const handleDownload = async () => {
     if (!quote) return
@@ -118,57 +218,89 @@ export default function QuoteWizard({ serviceId, onClose }) {
     }
   }
 
-  const handleEmail = async (event) => {
-    event.preventDefault()
-    if (!quote) return
-    setError('')
-    setBusyEmail(true)
-    try {
-      await sendCollabRequest({
-        intent: 'Custom software quotation',
-        target: service.title,
-        name: contactName.trim(),
-        email: contactEmail.trim(),
-        message: formatQuoteEmailBody(quote),
-      })
-      setEmailSent(true)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send email.')
-    } finally {
-      setBusyEmail(false)
-    }
+  const retryEmail = () => {
+    // The retry button unmounts, so keep focus inside the dialog.
+    dialogRef.current?.focus({ preventScroll: true })
+    void sendEmail(issuedKey)
   }
 
-  return (
-    <div className="quote-wizard-overlay" onClick={onClose} role="presentation">
+  const modal = (
+    <div
+      className="auth-modal-overlay quote-wizard-overlay"
+      role="presentation"
+      data-lenis-prevent
+      onPointerDown={(event) => {
+        pressedInside.current = event.target !== event.currentTarget
+      }}
+      onClick={() => {
+        // Ignore text selections that start in the card and end on the backdrop.
+        if (!pressedInside.current) onClose()
+        pressedInside.current = false
+      }}
+    >
       <div
         ref={dialogRef}
-        className="quote-wizard"
+        className="auth-modal-card quote-wizard"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-labelledby={`${eyebrowId} ${titleId}`}
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
         <header className="quote-wizard__head">
-          <div>
-            <p className="quote-wizard__eyebrow">Get quotation</p>
-            <h2 id={titleId}>{service.title}</h2>
-          </div>
-          <button type="button" className="quote-wizard__close" onClick={onClose} aria-label="Close">
-            ×
-          </button>
+          <p className="quote-wizard__eyebrow" id={eyebrowId}>
+            Get quotation for
+          </p>
+          <h2 id={titleId}>{service.title}</h2>
         </header>
 
-        <ol className="quote-wizard__steps" aria-label="Progress">
-          {['Client', 'Details', 'Quote'].map((label, index) => (
-            <li key={label} className={index <= stepIndex ? 'is-active' : undefined}>
-              <span>{label}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="quote-wizard__stepper">
+          <button
+            type="button"
+            className="quote-wizard__prev"
+            aria-label="Previous step"
+            disabled={stepIndex === 0}
+            onClick={goBack}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                d="m15 18-6-6 6-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          <ol
+            className="quote-wizard__steps"
+            aria-label={`Step ${stepIndex + 1} of ${STEPS.length}: ${STEP_TITLES[stepIndex]}`}
+          >
+            {STEP_TITLES.map((label, index) => (
+              <li
+                key={label}
+                className={index <= stepIndex ? 'is-active' : undefined}
+                aria-current={index === stepIndex ? 'step' : undefined}
+              >
+                {index < stepIndex ? (
+                  <button
+                    type="button"
+                    className="quote-wizard__step"
+                    aria-label={`Go back to ${label}`}
+                    onClick={() => goToStep(index)}
+                  />
+                ) : (
+                  <span className="quote-wizard__step">
+                    <span className="quote-wizard__sr-only">{label}</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
 
-        <div className="quote-wizard__body">
+        <div className="quote-wizard__body" ref={bodyRef}>
           {step === 'client' ? (
             <fieldset className="quote-wizard__fieldset">
               <legend>Who is this for?</legend>
@@ -192,29 +324,16 @@ export default function QuoteWizard({ serviceId, onClose }) {
           {step === 'details' ? (
             <div className="quote-wizard__form-grid">
               {clientType === 'individual' ? (
-                <>
-                  <div className="request-form__field">
-                    <label htmlFor="timeline">Timeline</label>
-                    <FilterSelect
-                      id="timeline"
-                      name="timeline"
-                      options={individualTimelineOptions}
-                      value={answers.timeline || ''}
-                      onChange={(value) => setAnswer('timeline', value)}
-                    />
-                  </div>
-                  <div className="request-form__field">
-                    <label htmlFor="budgetBand">Budget band (optional)</label>
-                    <FilterSelect
-                      id="budgetBand"
-                      name="budgetBand"
-                      required={false}
-                      options={individualBudgetOptions}
-                      value={answers.budgetBand || 'Undecided'}
-                      onChange={(value) => setAnswer('budgetBand', value)}
-                    />
-                  </div>
-                </>
+                <div className="request-form__field">
+                  <label htmlFor="timeline">Timeline</label>
+                  <FilterSelect
+                    id="timeline"
+                    name="timeline"
+                    options={individualTimelineOptions}
+                    value={answers.timeline || ''}
+                    onChange={(value) => setAnswer('timeline', value)}
+                  />
+                </div>
               ) : (
                 <>
                   <div className="request-form__field">
@@ -224,6 +343,7 @@ export default function QuoteWizard({ serviceId, onClose }) {
                       name="companyName"
                       type="text"
                       required
+                      maxLength={120}
                       value={answers.companyName || ''}
                       onChange={(event) => setAnswer('companyName', event.target.value)}
                     />
@@ -288,6 +408,24 @@ export default function QuoteWizard({ serviceId, onClose }) {
                             <small>{addon.description}</small>
                           </span>
                         </label>
+                        {addon.options && addonIds.includes(addon.id) ? (
+                          <div
+                            className="quote-wizard__suboptions"
+                            role="group"
+                            aria-label={`${addon.label} options`}
+                          >
+                            {addon.options.map((option) => (
+                              <label key={option} className="quote-wizard__suboption">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(addonOptions[addon.id]?.includes(option))}
+                                  onChange={() => toggleOption(addon.id, option)}
+                                />
+                                {option}
+                              </label>
+                            ))}
+                          </div>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -306,61 +444,63 @@ export default function QuoteWizard({ serviceId, onClose }) {
                   {busyPdf ? 'Preparing PDF…' : 'Download quotation (PDF)'}
                 </button>
               </div>
-              <form className="quote-wizard__email" onSubmit={handleEmail}>
-                <p className="quote-wizard__email-lead">Email me a copy (optional)</p>
-                <div className="request-form__field">
-                  <label htmlFor="quote-contact-name">Name</label>
-                  <input
-                    id="quote-contact-name"
-                    type="text"
-                    required
-                    value={contactName}
-                    onChange={(event) => setContactName(event.target.value)}
-                  />
-                </div>
-                <div className="request-form__field">
-                  <label htmlFor="quote-contact-email">Email</label>
-                  <input
-                    id="quote-contact-email"
-                    type="email"
-                    required
-                    value={contactEmail}
-                    onChange={(event) => setContactEmail(event.target.value)}
-                  />
-                </div>
-                <button type="submit" className="btn btn--outline" disabled={busyEmail || emailSent}>
-                  {emailSent ? 'Sent to your inbox' : busyEmail ? 'Sending…' : 'Email this quote'}
-                </button>
-              </form>
+              <div className="quote-wizard__email">
+                {delivery?.state === 'failed' ? (
+                  <>
+                    <p className="form-error quote-wizard__email-status" role="alert">
+                      {delivery.error} You can still download the PDF.
+                    </p>
+                    <button type="button" className="btn btn--outline" onClick={retryEmail}>
+                      Retry
+                    </button>
+                  </>
+                ) : (
+                  <p className="quote-wizard__email-status" role="status">
+                    {delivery?.state === 'sent' ? (
+                      <>
+                        Sent to <strong>{recipient}</strong>
+                      </>
+                    ) : (
+                      <>
+                        Sending to <strong>{recipient}</strong>…
+                      </>
+                    )}
+                  </p>
+                )}
+              </div>
             </div>
           ) : null}
+        </div>
 
+        <footer className="quote-wizard__foot">
           {error ? (
             <p className="form-error" role="alert">
               {error}
             </p>
           ) : null}
-        </div>
-
-        <footer className="quote-wizard__foot">
-          {stepIndex > 0 ? (
-            <button type="button" className="btn btn--outline" onClick={goBack}>
-              Back
-            </button>
-          ) : (
-            <span />
-          )}
           {step !== 'summary' ? (
-            <button type="button" className="btn btn--gold" onClick={goNext}>
-              Continue
-            </button>
+            <>
+              {step === 'details' && recipient ? (
+                <p className="quote-wizard__email-hint">
+                  Continuing emails this quote to {recipient}
+                </p>
+              ) : null}
+              <button key="next" type="button" className="btn btn--gold" onClick={goNext}>
+                Continue
+              </button>
+            </>
           ) : (
-            <button type="button" className="btn btn--outline" onClick={onClose}>
+            <button key="done" type="button" className="btn btn--gold" onClick={onClose}>
               Done
             </button>
           )}
+          <button type="button" className="auth-modal-back" onClick={stepIndex > 0 ? goBack : onClose}>
+            Back
+          </button>
         </footer>
       </div>
     </div>
   )
+
+  return createPortal(modal, document.body)
 }
