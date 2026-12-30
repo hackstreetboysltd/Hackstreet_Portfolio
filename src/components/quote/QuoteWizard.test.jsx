@@ -70,7 +70,7 @@ function pick(label, option) {
   fireEvent.click(screen.getByRole('option', { name: option }))
 }
 
-const clickContinue = () => fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+const clickSeeQuotation = () => fireEvent.click(screen.getByRole('button', { name: 'See Quotation' }))
 const clickBack = () => fireEvent.click(screen.getByRole('button', { name: 'Back' }))
 
 describe('QuoteWizard', () => {
@@ -90,9 +90,10 @@ describe('QuoteWizard', () => {
   it('emails the quote once per set of choices', async () => {
     renderWizard()
     chooseIndividual()
-    await screen.findByText(/continuing emails this quote to client@example.com/i)
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
     pick(/^timeline$/i, 'Flexible')
-    clickContinue()
+    expect(emailCalls).toHaveLength(0)
+    clickSeeQuotation()
 
     expect(screen.getByRole('status').textContent).toBe('Sending to client@example.com…')
     await screen.findByText(/sent to/i)
@@ -104,16 +105,37 @@ describe('QuoteWizard', () => {
     expect(downloadQuotePdf.mock.calls[0][0].reference).toBe(emailCalls[0].reference)
 
     clickBack()
-    clickContinue()
+    clickSeeQuotation()
     expect(screen.getByRole('status').textContent).toBe('Sent to client@example.com')
     expect(emailCalls).toHaveLength(1)
 
     clickBack()
     pick(/^timeline$/i, 'Within 1 month')
-    clickContinue()
+    clickSeeQuotation()
     await screen.findByText(/sent to/i)
     expect(emailCalls).toHaveLength(2)
     expect(emailCalls[1].answers.timeline).toBe('Within 1 month')
+  })
+
+  it('keeps the quotation hidden until See Quotation is clicked', async () => {
+    renderWizard()
+    chooseIndividual()
+    clickSeeQuotation()
+    expect(screen.getByRole('alert').textContent).toContain('Choose a timeline')
+    expect(emailCalls).toHaveLength(0)
+
+    pick(/^timeline$/i, 'Flexible')
+    expect(screen.queryByText(/preliminary estimate/i)).toBeNull()
+    expect(screen.queryByText(/client@example.com/i)).toBeNull()
+
+    clickSeeQuotation()
+    expect(screen.getByRole('list', { name: 'Step 3 of 3: Quote' })).toBeTruthy()
+    expect(screen.getByText(/preliminary estimate/i)).toBeTruthy()
+    await screen.findByText(/sent to/i)
+    expect(emailCalls).toHaveLength(1)
+
+    clickBack()
+    expect(screen.queryByText(/preliminary estimate/i)).toBeNull()
   })
 
   it('allows retry and download after a failed send', async () => {
@@ -121,7 +143,7 @@ describe('QuoteWizard', () => {
     renderWizard()
     chooseIndividual()
     pick(/^timeline$/i, 'Flexible')
-    clickContinue()
+    clickSeeQuotation()
 
     expect((await screen.findByRole('alert')).textContent).toContain('We could not send the email.')
     expect(screen.getByRole('button', { name: /download quotation/i }).disabled).toBe(false)
@@ -147,7 +169,7 @@ describe('QuoteWizard', () => {
     fireEvent.click(notifications)
     expect(screen.getByRole('checkbox', { name: 'SMS' }).checked).toBe(false)
 
-    clickContinue()
+    clickSeeQuotation()
     expect(screen.getByRole('alert').textContent).toContain('Notifications')
     expect(emailCalls).toHaveLength(0)
 
@@ -155,7 +177,7 @@ describe('QuoteWizard', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /^payments/i }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'M-Pesa' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Bank' }))
-    clickContinue()
+    clickSeeQuotation()
 
     expect(screen.getByText('M-Pesa, Bank')).toBeTruthy()
     await screen.findByText(/sent to/i)
@@ -167,13 +189,13 @@ describe('QuoteWizard', () => {
 
   it('advances as soon as a client type is chosen', () => {
     renderWizard()
-    expect(screen.queryByRole('button', { name: /continue/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'See Quotation' })).toBeNull()
 
     const choice = screen.getByRole('button', { name: /^individual/i })
     choice.focus()
     fireEvent.click(choice)
     expect(screen.getByRole('list', { name: 'Step 2 of 3: Details' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /continue/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'See Quotation' })).toBeTruthy()
     expect(document.activeElement).toBe(screen.getByRole('dialog'))
 
     clickBack()

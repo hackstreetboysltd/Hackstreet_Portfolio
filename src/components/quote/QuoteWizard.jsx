@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import FilterSelect from '../FilterSelect'
 import {
@@ -100,33 +100,16 @@ export default function QuoteWizard({ serviceId, onClose }) {
     }
   }, [stepIndex])
 
-  const draft = useMemo(() => {
-    if (!service || !clientType || stepIndex < 1) return null
-    try {
-      return buildQuote({
-        serviceId: service.id,
-        clientType,
-        answers,
-        selectedAddonIds: addonIds,
-        addonOptions,
-        contactEmail: companyEmail,
-      })
-    } catch {
-      return null
-    }
-  }, [service, clientType, answers, addonIds, addonOptions, stepIndex])
-
   if (!service) return null
 
   const availableAddons = addonsForService(service, clientType)
   const step = STEPS[stepIndex]
-  const draftKey = draft ? JSON.stringify(quoteInput(draft)) : ''
-  const quote =
-    step === 'summary' ? issuedRef.current.get(issuedKey) : issuedRef.current.get(draftKey) || draft
+  const quote = step === 'summary' ? issuedRef.current.get(issuedKey) : null
   const delivery = emailStatus[issuedKey]
   const recipient = user?.email || ''
 
   const setAnswer = (name, value) => {
+    setError('')
     setAnswers((current) => ({ ...current, [name]: value }))
   }
 
@@ -173,7 +156,7 @@ export default function QuoteWizard({ serviceId, onClose }) {
       setError(
         clientType === 'organization'
           ? 'Add your organization name and expected number of users.'
-          : 'Choose a timeline to continue.',
+          : 'Choose a timeline to see your quotation.',
       )
       return
     }
@@ -184,12 +167,20 @@ export default function QuoteWizard({ serviceId, onClose }) {
       setError(`Choose at least one option under ${incomplete.label}, or untick it.`)
       return
     }
-    if (!draft) return
-    if (!issuedRef.current.has(draftKey)) issuedRef.current.set(draftKey, draft)
-    setIssuedKey(draftKey)
+    const draft = buildQuote({
+      serviceId: service.id,
+      clientType,
+      answers,
+      selectedAddonIds: addonIds,
+      addonOptions,
+      contactEmail: companyEmail,
+    })
+    const key = JSON.stringify(quoteInput(draft))
+    if (!issuedRef.current.has(key)) issuedRef.current.set(key, draft)
+    setIssuedKey(key)
     setStepIndex(2)
-    const previous = emailStatus[draftKey]?.state
-    if (previous !== 'sending' && previous !== 'sent') void sendEmail(draftKey)
+    const previous = emailStatus[key]?.state
+    if (previous !== 'sending' && previous !== 'sent') void sendEmail(key)
   }
 
   const goToStep = (index) => {
@@ -431,8 +422,6 @@ export default function QuoteWizard({ serviceId, onClose }) {
                   </ul>
                 </fieldset>
               ) : null}
-
-              {quote ? <QuoteSummary quote={quote} /> : null}
             </div>
           ) : null}
 
@@ -479,16 +468,9 @@ export default function QuoteWizard({ serviceId, onClose }) {
             </p>
           ) : null}
           {step === 'details' ? (
-            <>
-              {recipient ? (
-                <p className="quote-wizard__email-hint">
-                  Continuing emails this quote to {recipient}
-                </p>
-              ) : null}
-              <button key="next" type="button" className="btn btn--gold" onClick={goNext}>
-                Continue
-              </button>
-            </>
+            <button key="next" type="button" className="btn btn--gold" onClick={goNext}>
+              See Quotation
+            </button>
           ) : null}
           {step === 'summary' ? (
             <button key="done" type="button" className="btn btn--gold" onClick={onClose}>

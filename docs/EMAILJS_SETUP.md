@@ -4,7 +4,7 @@ The portfolio sends all of its email from the server through one shared EmailJS 
 
 | Email | Sent to | Reply goes to |
 | --- | --- | --- |
-| Quote, when the user clicks Continue on the details step | The signed-in user | Company inbox |
+| Quote, when the user clicks See Quotation on the details step | The signed-in user | Company inbox |
 | Copy of that quote | Company inbox | The user |
 | Collaboration request | Company inbox | The sender |
 | Product question | Company inbox | The signed-in user |
