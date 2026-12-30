@@ -14,7 +14,6 @@
  * @property {string} timelineHint
  * @property {[number, number]} timelineWeeks
  * @property {string[]} includes
- * @property {string[]} notIncluded
  * @property {string[]} addonIds
  */
 
@@ -96,7 +95,7 @@ export const customServices = [
   {
     id: 'website',
     title: 'Website',
-    summary: 'Marketing site with CMS, responsive layout, and SEO basics.',
+    summary: 'A site that shows what you do and helps people find you.',
     image: '/images/home-software.jpg',
     imageAlt: 'Laptop showing a website layout',
     baseMin: 150_000,
@@ -105,14 +104,17 @@ export const customServices = [
     individualMax: 30_000,
     timelineHint: '4–6 weeks',
     timelineWeeks: [4, 6],
-    includes: ['Information architecture and page designs', 'CMS for key pages', 'Mobile-responsive build'],
-    notIncluded: ['Copywriting and brand identity', 'Ongoing hosting fees (billed separately)'],
+    includes: [
+      'A plan and design for each page',
+      'Edit your main pages yourself',
+      'Looks good on phones, tablets, and computers',
+    ],
     addonIds: ['admin', 'integrations', 'maintenance'],
   },
   {
     id: 'web-app',
-    title: 'Web application',
-    summary: 'Authenticated product: dashboards, workflows, and APIs.',
+    title: 'Online app',
+    summary: 'An app people sign in to and use in their browser.',
     image: '/images/card-digital-apps-marketplace.jpg',
     imageAlt: 'Application interface on a screen',
     baseMin: 400_000,
@@ -121,14 +123,17 @@ export const customServices = [
     individualMax: 45_000,
     timelineHint: '8–14 weeks',
     timelineWeeks: [8, 14],
-    includes: ['UX flows and UI build', 'Secure backend and database', 'Deployment to your environment'],
-    notIncluded: ['Native mobile apps', 'Third-party license fees'],
+    includes: [
+      'Easy-to-use screens, designed and built',
+      'A safe place to store your information',
+      'Set up and ready for people to use',
+    ],
     addonIds: ['auth', 'payments', 'admin', 'integrations', 'maintenance'],
   },
   {
     id: 'mobile-app',
     title: 'Mobile app',
-    summary: 'iOS, Android, or cross-platform with a shared API.',
+    summary: 'An app for iPhone, Android, or both.',
     image: '/images/suite-marketplace.jpg',
     imageAlt: 'Mobile devices with an app preview',
     baseMin: 500_000,
@@ -137,14 +142,17 @@ export const customServices = [
     individualMax: 45_000,
     timelineHint: '10–16 weeks',
     timelineWeeks: [10, 16],
-    includes: ['App store–ready builds', 'Core screens and navigation', 'Backend API for data sync'],
-    notIncluded: ['App store developer account fees', 'Complex offline-first sync (scoped separately)'],
+    includes: [
+      'Ready to submit to the app stores',
+      'The main screens, easy to move between',
+      'Information stays up to date across devices',
+    ],
     addonIds: ['auth', 'payments', 'integrations', 'maintenance'],
   },
   {
     id: 'internal-system',
-    title: 'Internal business system',
-    summary: 'Replace spreadsheets with roles, workflows, and reporting.',
+    title: 'Business system',
+    summary: 'Replace spreadsheets with one place to run your work.',
     image: '/images/card-team-operations-portal.jpg',
     imageAlt: 'Team operations dashboard',
     baseMin: 350_000,
@@ -153,14 +161,17 @@ export const customServices = [
     individualMax: 40_000,
     timelineHint: '6–12 weeks',
     timelineWeeks: [6, 12],
-    includes: ['Role-based workflows', 'Reporting views', 'Data export and audit trail'],
-    notIncluded: ['Migration of historical data (quoted per source)', 'Hardware or on-prem servers'],
+    includes: [
+      'Each person sees the tasks meant for them',
+      'Clear reports on how work is going',
+      'Download your records and see who changed what',
+    ],
     addonIds: ['auth', 'admin', 'integrations', 'maintenance'],
   },
   {
     id: 'integrations',
-    title: 'Integration & APIs',
-    summary: 'Connect your tools, automate handoffs, and keep data in sync.',
+    title: 'Connected systems',
+    summary: 'Make the tools you use share information automatically.',
     image: '/images/home-channel.jpg',
     imageAlt: 'Connected systems illustration',
     baseMin: 120_000,
@@ -169,14 +180,17 @@ export const customServices = [
     individualMax: 25_000,
     timelineHint: '3–8 weeks',
     timelineWeeks: [3, 8],
-    includes: ['Integration design and documentation', 'Secure API implementation', 'Monitoring and error alerts'],
-    notIncluded: ['Vendor subscription costs', 'Full product UI (see Web application)'],
+    includes: [
+      'A clear plan of how your tools will connect',
+      'A secure link between your tools',
+      'Alerts if something stops working',
+    ],
     addonIds: ['maintenance'],
   },
   {
     id: 'rollout-support',
-    title: 'Rollout & support',
-    summary: 'Hosting setup, training, and SLAs after go-live.',
+    title: 'Launch & support',
+    summary: "Help getting started and support once you're live.",
     image: '/images/collaborate.jpg',
     imageAlt: 'Workspace ready for rollout',
     baseMin: 100_000,
@@ -185,8 +199,11 @@ export const customServices = [
     individualMax: 20_000,
     timelineHint: '2–4 weeks to start',
     timelineWeeks: [2, 4],
-    includes: ['Deployment runbook', 'Team training session', 'Defined response times'],
-    notIncluded: ['New feature development', 'Infrastructure usage charges'],
+    includes: [
+      'A step-by-step guide for launching',
+      'A training session for your team',
+      'Agreed times for how fast we respond',
+    ],
     addonIds: ['maintenance'],
   },
 ]

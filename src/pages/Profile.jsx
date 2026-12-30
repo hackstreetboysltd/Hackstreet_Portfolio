@@ -73,7 +73,8 @@ export default function Profile() {
 
   const displayName = user?.displayName || user?.email || 'Account'
   const loading = entitlementsLoading || quotesLoading
-  const hasApps = entitlements.length > 0 || quotes.length > 0
+  const appCount = entitlements.length + quotes.length
+  const hasApps = appCount > 0
 
   async function signOut() {
     await logout()
@@ -101,111 +102,101 @@ export default function Profile() {
             </div>
           </aside>
 
-          <div className="profile-content-column">
-            <div className="profile-tabs-header" role="tablist" aria-label="Profile sections">
-              <button
-                type="button"
-                role="tab"
-                id="profile-tab-apps"
-                aria-selected="true"
-                aria-controls="profile-panel-apps"
-                className="profile-tab-btn active"
-              >
-                Apps
-              </button>
-            </div>
+          <section className="profile-main" aria-labelledby="profile-software-title">
+            <header className="profile-main__header">
+              <h2 className="section-title" id="profile-software-title">
+                Your software
+              </h2>
+              {!loading && hasApps ? (
+                <span className="profile-count">
+                  {appCount} {appCount === 1 ? 'app' : 'apps'}
+                </span>
+              ) : null}
+            </header>
 
-            <main className="profile-main">
-              <div
-                className="profile-tab-content"
-                role="tabpanel"
-                id="profile-panel-apps"
-                aria-labelledby="profile-tab-apps"
-              >
-                <h2 className="section-title">Your software</h2>
-                {loading ? (
-                  <p className="profile-empty">Loading your apps…</p>
-                ) : (
-                  <>
-                    {hasApps ? (
-                      <table className="app-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">App</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Actions</th>
+            <div className="profile-main__body" data-nested-scroll>
+              {loading ? (
+                <p className="profile-empty">Loading your apps…</p>
+              ) : (
+                <>
+                  {hasApps ? (
+                    <table className="app-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">App</th>
+                          <th scope="col">Status</th>
+                          <th scope="col">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {entitlements.map((row) => (
+                          <tr key={row.slug}>
+                            <td className="app-table__app">
+                              <span className="app-table__name">{row.name}</span>
+                            </td>
+                            <td className="app-table__status">
+                              <span className="app-status app-status--owned">Purchased</span>
+                            </td>
+                            <td className="app-table__actions">
+                              <Link className="text-link" to={`/products/${row.slug}`}>
+                                View
+                              </Link>
+                              {row.launchUrl ? (
+                                <>
+                                  {' · '}
+                                  <a
+                                    className="text-link"
+                                    href={row.launchUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    Open
+                                  </a>
+                                </>
+                              ) : null}
+                            </td>
                           </tr>
-                        </thead>
-                        <tbody>
-                          {entitlements.map((row) => (
-                            <tr key={row.slug}>
-                              <td className="app-table__app">
-                                <span className="app-table__name">{row.name}</span>
-                              </td>
-                              <td className="app-table__status">
-                                <span className="app-status app-status--owned">Purchased</span>
-                              </td>
-                              <td className="app-table__actions">
-                                <Link className="text-link" to={`/products/${row.slug}`}>
-                                  View
-                                </Link>
-                                {row.launchUrl ? (
-                                  <>
-                                    {' · '}
-                                    <a
-                                      className="text-link"
-                                      href={row.launchUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                    >
-                                      Open
-                                    </a>
-                                  </>
-                                ) : null}
-                              </td>
-                            </tr>
-                          ))}
-                          {quotes.map((row) => (
-                            <QuoteRow key={row.id} quote={row.quote} status={row.status} />
-                          ))}
-                        </tbody>
-                      </table>
-                    ) : null}
+                        ))}
+                        {quotes.map((row) => (
+                          <QuoteRow key={row.id} quote={row.quote} status={row.status} />
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : null}
 
-                    {quotesFailed ? (
-                      <div className="profile-load-error">
-                        <p className="profile-empty" role="alert">
-                          We could not load your quotations.
-                        </p>
-                        <div className="profile-empty-actions">
-                          <button
-                            type="button"
-                            className="btn btn--outline"
-                            onClick={() => void reloadQuotes()}
-                          >
-                            Try again
-                          </button>
-                        </div>
+                  {quotesFailed ? (
+                    <div className="profile-load-error">
+                      <p className="profile-empty" role="alert">
+                        We could not load your quotations.
+                      </p>
+                      <div className="profile-empty-actions">
+                        <button
+                          type="button"
+                          className="btn btn--outline"
+                          onClick={() => void reloadQuotes()}
+                        >
+                          Try again
+                        </button>
                       </div>
-                    ) : null}
+                    </div>
+                  ) : null}
 
-                    {!hasApps && !quotesFailed ? (
-                      <>
-                        <p className="profile-empty">
-                          Apps you buy or request a quotation for will appear here.
-                        </p>
-                        <div className="profile-empty-actions">
-                          <Link className="btn btn--outline" to="/products">
-                            Browse products
-                          </Link>
-                        </div>
-                      </>
-                    ) : null}
-                  </>
-                )}
-              </div>
-            </main>
-          </div>
+                  {!hasApps && !quotesFailed ? (
+                    <div className="profile-empty-state">
+                      <p className="profile-empty">
+                        Apps you buy or request a quotation for will appear here.
+                      </p>
+                      <div className="profile-empty-actions">
+                        <Link className="btn btn--outline" to="/products">
+                          Browse products
+                        </Link>
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </div>
+          </section>
         </div>
       </div>
     </section>

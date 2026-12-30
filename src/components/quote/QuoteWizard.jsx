@@ -162,7 +162,6 @@ export default function QuoteWizard({ serviceId, onClose }) {
     }
   }
 
-  const canAdvanceFromClient = Boolean(clientType)
   const canAdvanceFromDetails =
     clientType === 'individual'
       ? Boolean(answers.timeline)
@@ -170,10 +169,6 @@ export default function QuoteWizard({ serviceId, onClose }) {
 
   const goNext = () => {
     setError('')
-    if (step === 'client') {
-      if (canAdvanceFromClient) setStepIndex(1)
-      return
-    }
     if (!canAdvanceFromDetails) {
       setError(
         clientType === 'organization'
@@ -203,6 +198,11 @@ export default function QuoteWizard({ serviceId, onClose }) {
   }
 
   const goBack = () => goToStep(Math.max(stepIndex - 1, 0))
+
+  const chooseClientType = (id) => {
+    setClientType(id)
+    goToStep(1)
+  }
 
   const handleDownload = async () => {
     if (!quote) return
@@ -311,7 +311,7 @@ export default function QuoteWizard({ serviceId, onClose }) {
                     type="button"
                     className={`quote-wizard__choice${clientType === option.id ? ' is-selected' : ''}`}
                     aria-pressed={clientType === option.id}
-                    onClick={() => setClientType(option.id)}
+                    onClick={() => chooseClientType(option.id)}
                   >
                     <span className="quote-wizard__choice-label">{option.label}</span>
                     <span className="quote-wizard__choice-hint">{option.hint}</span>
@@ -478,9 +478,9 @@ export default function QuoteWizard({ serviceId, onClose }) {
               {error}
             </p>
           ) : null}
-          {step !== 'summary' ? (
+          {step === 'details' ? (
             <>
-              {step === 'details' && recipient ? (
+              {recipient ? (
                 <p className="quote-wizard__email-hint">
                   Continuing emails this quote to {recipient}
                 </p>
@@ -489,11 +489,12 @@ export default function QuoteWizard({ serviceId, onClose }) {
                 Continue
               </button>
             </>
-          ) : (
+          ) : null}
+          {step === 'summary' ? (
             <button key="done" type="button" className="btn btn--gold" onClick={onClose}>
               Done
             </button>
-          )}
+          ) : null}
           <button type="button" className="auth-modal-back" onClick={stepIndex > 0 ? goBack : onClose}>
             Back
           </button>

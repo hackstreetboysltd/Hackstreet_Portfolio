@@ -60,13 +60,14 @@ afterEach(() => {
 })
 
 describe('Profile', () => {
-  it('shows account details in the sidebar and only the Apps tab', async () => {
+  it('shows account details in the sidebar and a single software section', async () => {
     renderProfile()
 
     expect(await screen.findByText(/will appear here/i)).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Pat' })).toBeTruthy()
     expect(screen.getByText('pat@example.com')).toBeTruthy()
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Apps'])
+    expect(screen.getByRole('region', { name: 'Your software' })).toBeTruthy()
+    expect(screen.queryByRole('tablist')).toBeNull()
     expect(screen.queryByText('Account details')).toBeNull()
   })
 
@@ -80,6 +81,7 @@ describe('Profile', () => {
     expect(within(row).getByText('Quotation sent')).toBeTruthy()
     expect(row.textContent).toContain(`${formatKsh(15000)} – ${formatKsh(30000)}`)
     expect(screen.getByText('Purchased')).toBeTruthy()
+    expect(screen.getByText('2 apps')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'View' }).getAttribute('href')).toBe('/products/demo')
 
     fireEvent.click(within(row).getByRole('button', { name: 'Download PDF for Website' }))

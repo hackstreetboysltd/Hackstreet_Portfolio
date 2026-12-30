@@ -53,22 +53,12 @@ export default function CustomServiceRow({
       </div>
 
       <div className="service-row__details" id={`${baseId}-details`} hidden={!expanded}>
-        <div>
-          <h3 className="service-row__details-heading">Included</h3>
-          <ul className="service-row__items service-row__items--in">
-            {service.includes.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3 className="service-row__details-heading">Not included</h3>
-          <ul className="service-row__items service-row__items--out">
-            {service.notIncluded.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
+        <h3 className="service-row__details-heading">What you get</h3>
+        <ul className="service-row__items">
+          {service.includes.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       </div>
     </li>
   )
