@@ -59,12 +59,10 @@ function renderWizard(onClose = () => {}, serviceId = 'website') {
 
 function chooseIndividual() {
   fireEvent.click(screen.getByRole('button', { name: /^individual/i }))
-  fireEvent.click(screen.getByRole('button', { name: /continue/i }))
 }
 
 function chooseOrganization() {
   fireEvent.click(screen.getByRole('button', { name: /organization/i }))
-  fireEvent.click(screen.getByRole('button', { name: /continue/i }))
 }
 
 function pick(label, option) {
@@ -167,10 +165,31 @@ describe('QuoteWizard', () => {
     })
   })
 
+  it('advances as soon as a client type is chosen', () => {
+    renderWizard()
+    expect(screen.queryByRole('button', { name: /continue/i })).toBeNull()
+
+    const choice = screen.getByRole('button', { name: /^individual/i })
+    choice.focus()
+    fireEvent.click(choice)
+    expect(screen.getByRole('list', { name: 'Step 2 of 3: Details' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /continue/i })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('dialog'))
+
+    clickBack()
+    const previous = screen.getByRole('button', { name: /^individual/i })
+    expect(previous.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(previous)
+    expect(screen.getByLabelText(/^timeline$/i)).toBeTruthy()
+
+    clickBack()
+    chooseOrganization()
+    expect(screen.getByLabelText(/organization name/i)).toBeTruthy()
+  })
+
   it('shows organization fields when organization is selected', () => {
     renderWizard()
-    fireEvent.click(screen.getByRole('button', { name: /organization/i }))
-    fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+    chooseOrganization()
 
     expect(screen.getByLabelText(/organization name/i)).toBeTruthy()
     expect(screen.getByLabelText(/number of users/i)).toBeTruthy()
@@ -271,7 +290,7 @@ describe('QuoteWizard', () => {
     fireEvent.click(prev)
     expect(screen.getByText('Who is this for?')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+    chooseIndividual()
     fireEvent.click(screen.getByRole('button', { name: 'Go back to Client' }))
     expect(screen.getByText('Who is this for?')).toBeTruthy()
   })

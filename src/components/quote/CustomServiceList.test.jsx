@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { customServices } from '../../data/customServices'
 import CustomServiceList from './CustomServiceList'
@@ -38,5 +38,21 @@ describe('CustomServiceList', () => {
     expect(toggle(second).getAttribute('aria-expanded')).toBe('false')
     expect(details(second).hidden).toBe(true)
     expect(details(first).hidden).toBe(true)
+  })
+
+  it('lists only what each service includes', () => {
+    render(<CustomServiceList onGetQuote={() => {}} />)
+
+    for (const service of customServices) {
+      const toggle = screen.getByRole('button', { name: service.title })
+      fireEvent.click(toggle)
+      const details = within(document.getElementById(toggle.getAttribute('aria-controls')))
+
+      expect(details.getByRole('heading', { name: 'What you get' })).toBeTruthy()
+      expect(details.getAllByRole('listitem').map((item) => item.textContent)).toEqual(
+        service.includes,
+      )
+      expect(screen.queryByText(/not included/i)).toBeNull()
+    }
   })
 })

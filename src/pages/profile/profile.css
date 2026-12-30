@@ -15,7 +15,7 @@
   display: grid;
   grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
   gap: 2rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .profile-page .profile-sidebar {
@@ -116,48 +116,68 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
-.profile-page .profile-tabs-header {
-  display: flex;
-  justify-content: center;
-  gap: 1.25rem;
-  border-bottom: 1px solid var(--profile-border);
-  margin-bottom: 0;
-}
-
-.profile-page .profile-tab-btn {
-  padding: 0.85rem 0.15rem;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--profile-muted);
-  font: inherit;
-  font-weight: 500;
-  cursor: default;
-  margin-bottom: -1px;
-}
-
-.profile-page .profile-tab-btn.active {
-  color: #e8c98a;
-  border-bottom-color: #c9a26a;
-}
-
 .profile-page .profile-main {
+  --profile-main-pad: 2rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* Keeps the list from growing the row, so the card matches the sidebar's height. */
+  contain: size;
+  overflow: hidden;
   background: var(--profile-card);
   border: 1px solid var(--profile-border);
   border-radius: 24px;
-  padding: 2rem 2rem 2.25rem;
   backdrop-filter: blur(10px);
-  min-height: 12rem;
 }
 
-.profile-page .profile-content-column {
-  min-width: 0;
+.profile-page .profile-main__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0.75rem var(--profile-main-pad);
+  border-bottom: 1px solid var(--profile-border);
 }
 
 .profile-page .section-title {
-  margin: 0 0 1.25rem;
-  font-size: 1.05rem;
+  margin: 0;
+  font-size: 1.1rem;
   font-weight: 600;
+  color: #e8c98a;
+}
+
+.profile-page .profile-count {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.profile-page .profile-main__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.75rem var(--profile-main-pad) 1.25rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.profile-page .profile-main__body > * {
+  flex-shrink: 0;
+}
+
+.profile-page .profile-main__body > .profile-empty,
+.profile-page .profile-main__body > .profile-empty-state,
+.profile-page .profile-main__body > .profile-load-error:only-child {
+  margin-block: auto;
+  text-align: center;
 }
 
 .profile-page .app-table {
@@ -168,7 +188,7 @@
 
 .profile-page .app-table th,
 .profile-page .app-table td {
-  padding: 0.9rem 0.5rem;
+  padding: 0.75rem 0.5rem;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--profile-border);
@@ -261,6 +281,10 @@
   white-space: normal;
 }
 
+.profile-page .app-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 .profile-page .app-table + .profile-load-error {
   margin-top: 1.25rem;
 }
@@ -278,11 +302,19 @@
   .profile-page .profile-layout {
     grid-template-columns: 1fr;
   }
+
+  .profile-page .profile-main {
+    height: 24rem;
+  }
 }
 
 @media (max-width: 600px) {
   .profile-page .profile-main {
-    padding: 1.5rem 1.25rem;
+    --profile-main-pad: 1.25rem;
+  }
+
+  .profile-page .profile-main__body:has(.app-table) {
+    padding-top: 0;
   }
 
   .profile-page .app-table thead {
@@ -308,6 +340,10 @@
     gap: 0.75rem 1rem;
     padding: 1rem 0;
     border-top: 1px solid var(--profile-border);
+  }
+
+  .profile-page .app-table tbody tr:first-child {
+    border-top: 0;
   }
 
   .profile-page .app-table td,
