@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import AuthModal from '../components/AuthModal'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import GetAppFlow from '../components/checkout/GetAppFlow'
 import PhotoStage from '../components/PhotoStage'
 import Icon from '../components/app-detail/Icon'
@@ -11,8 +10,6 @@ import '../components/app-detail/app-detail.css'
 import { officialName, sectorPath } from '../data/suites'
 import { companyEmail } from '../lib/email'
 import { formatKsh } from '../lib/api'
-import { authErrorMessage, stripAuthErrorFromSearch } from '../auth/authErrors'
-import { useSession } from '../context/SessionContext'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { useApp, useApps } from '../hooks/useApps'
 import { getLenis } from '../lib/motion'
@@ -778,22 +775,10 @@ function AppDetail({ suite, allApps }) {
 
 export default function ProductDetail() {
   const { slug } = useParams()
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
   const { app: suite, loading } = useApp(slug)
   const { apps: allApps } = useApps()
-  const { signedIn, loading: sessionLoading } = useSession()
-  const productPath = `/products/${slug}`
-  const [authError, setAuthError] = useState('')
-  const authErrorCode = searchParams.get('auth_error')
 
-  useEffect(() => {
-    if (!authErrorCode) return
-    setAuthError(authErrorMessage(authErrorCode))
-    setSearchParams(stripAuthErrorFromSearch(searchParams), { replace: true })
-  }, [authErrorCode, searchParams, setSearchParams])
-
-  if (loading || sessionLoading) {
+  if (loading) {
     return (
       <section className="page-panel">
         <p>Loading…</p>
@@ -812,20 +797,12 @@ export default function ProductDetail() {
     )
   }
 
-  const leaveApp = () => {
-    if (window.history.length > 1) navigate(-1)
-    else navigate(sectorPath(suite.sector))
-  }
-
   return (
     <>
       <PhotoStage images={[{ src: suite.image, alt: suite.alt }]} active={0} />
-      <div className={`app-detail-shell${signedIn ? '' : ' is-auth-locked'}`} {...(!signedIn ? { inert: true } : {})}>
+      <div className="app-detail-shell">
         <AppDetail key={suite.slug} suite={suite} allApps={allApps} />
       </div>
-      {!signedIn ? (
-        <AuthModal nextPath={productPath} error={authError} onBack={leaveApp} />
-      ) : null}
     </>
   )
 }

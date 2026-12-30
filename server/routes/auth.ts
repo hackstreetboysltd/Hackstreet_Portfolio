@@ -3,19 +3,59 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import type pg from 'pg'
 import type { Config } from '../lib/config.js'
-import { googleOAuthConfig } from '../lib/config.js'
+import { googleOAuthConfig, isStaffEmail } from '../lib/config.js'
 import {
   exchangeGoogleCode,
-  googleAuthorizationUrl,
   planGoogleAccount,
   verifyGoogleIdToken,
 } from '../lib/google.js'
+import {
+  googleCallbackErrorCode,
+  googleCallbackHandoff,
+  googleJsonStatus,
+  type GoogleLoginError,
+} from '../lib/google-errors.js'
 import { createSession, destroySession, SESSION_COOKIE } from '../lib/session.js'
 
 const GoogleCallbackBody = z.object({
   code: z.string().min(8).max(8192),
   verifier: z.string().regex(/^[A-Za-z0-9\-._~]{43,128}$/),
 })
+
+function publicUser(user: {
+  id: string
+  email: string
+  display_name: string | null
+}, config: Config) {
+  return {
+    id: user.id,
+    email: user.email,
+    displayName: user.display_name,
+    isStaff: isStaffEmail(user.email, config),
+  }
+}
+
+function googleJsonFail(
+  res: { status: (n: number) => { json: (b: unknown) => void } },
+  code: GoogleLoginError,
+): void {
+  const status = googleJsonStatus(code)
+  const title =
+    status === 409
+      ? 'Conflict'
+      : status === 502
+        ? 'Bad Gateway'
+        : status === 503
+          ? 'Service Unavailable'
+          : 'Bad Request'
+  res.status(status).json({
+    type: `https://httpstatuses.com/${status}`,
+    title,
+    status,
+    detail: 'Google sign-in did not complete.',
+    code,
+  })
+}
 
 export function authRouter(pool: pg.Pool, config: Config): Router {
   const r = Router()
@@ -35,28 +75,29 @@ export function authRouter(pool: pg.Pool, config: Config): Router {
 
   r.get('/google/callback', (req, res) => {
     const q = req.query as Record<string, string | undefined>
-    const params = new URLSearchParams()
-    if (q.error) params.set('error', q.error)
-    if (q.code) params.set('code', q.code)
-    if (q.state) params.set('state', q.state)
-    const qs = params.toString()
-    res.redirect(302, `${config.PUBLIC_APP_URL}/auth/google${qs ? `?${qs}` : ''}`)
+    res.redirect(302, googleCallbackHandoff(q, config.PUBLIC_APP_URL))
   })
 
   r.post('/google/callback', async (req, res) => {
+    const fail = (code: GoogleLoginError): void => {
+      console.warn('google_auth_failed', { code })
+      googleJsonFail(res, code)
+    }
     const oauth = googleOAuthConfig(config)
     if (!oauth) {
-      res.status(503).json({ detail: 'Google sign-in is not configured.', code: 'google_off' })
+      fail('google_off')
       return
     }
     const parsed = GoogleCallbackBody.safeParse(req.body)
     if (!parsed.success) {
-      res.status(400).json({ detail: 'Invalid OAuth payload.', code: 'google_state' })
+      fail('google_state')
       return
     }
     try {
       const idToken = await exchangeGoogleCode(oauth, parsed.data.code, parsed.data.verifier)
-      const claims = await verifyGoogleIdToken(idToken, oauth.clientId)
+      const claims = await verifyGoogleIdToken(idToken, oauth.clientId, {
+        trustFreshExchange: true,
+      })
       const [subRows, emailRows] = await Promise.all([
         pool.query('SELECT * FROM users WHERE google_sub = $1', [claims.sub]),
         pool.query('SELECT * FROM users WHERE email = $1', [claims.email]),
@@ -64,37 +105,50 @@ export function authRouter(pool: pg.Pool, config: Config): Router {
       const bySub = subRows.rows[0]
       const byEmail = emailRows.rows[0]
       const plan = planGoogleAccount(bySub, byEmail, claims.sub)
-      let userId: string
+      let profile: { id: string; email: string; display_name: string | null }
       if (plan === 'conflict') {
-        res.status(409).json({ detail: 'Email linked to another Google account.', code: 'google_conflict' })
+        fail('google_conflict')
         return
       }
       if (plan === 'use-sub' && bySub) {
-        userId = bySub.id
+        profile = bySub
         if (claims.displayName) {
           await pool.query('UPDATE users SET display_name = $1 WHERE id = $2', [
             claims.displayName,
-            userId,
+            bySub.id,
           ])
+          profile = { ...bySub, display_name: claims.displayName }
         }
       } else if (plan === 'link-email' && byEmail) {
-        userId = byEmail.id
         await pool.query(
           'UPDATE users SET google_sub = $1, display_name = COALESCE($2, display_name) WHERE id = $3',
-          [claims.sub, claims.displayName, userId],
+          [claims.sub, claims.displayName, byEmail.id],
         )
+        profile = {
+          ...byEmail,
+          google_sub: claims.sub,
+          display_name: claims.displayName ?? byEmail.display_name,
+        }
       } else {
-        userId = randomUUID()
+        const userId = randomUUID()
         await pool.query(
           'INSERT INTO users (id, email, google_sub, display_name) VALUES ($1, $2, $3, $4)',
           [userId, claims.email, claims.sub, claims.displayName],
         )
+        profile = {
+          id: userId,
+          email: claims.email,
+          display_name: claims.displayName,
+        }
       }
       const previousSid = req.cookies?.[SESSION_COOKIE]
-      await createSession(pool, res, config, userId, previousSid)
-      res.json({ ok: true })
-    } catch {
-      res.status(502).json({ detail: 'Google sign-in failed.', code: 'google_network' })
+      await createSession(pool, res, config, profile.id, previousSid)
+      res.json(publicUser(profile, config))
+    } catch (err) {
+      const code = googleCallbackErrorCode(err)
+      const hint = err instanceof Error ? err.message.slice(0, 48) : 'unknown'
+      console.warn('google_auth_failed', { code, hint })
+      fail(code)
     }
   })
 

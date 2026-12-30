@@ -1,4 +1,5 @@
 import { Navigate, useSearchParams } from 'react-router-dom'
+import AuthSigningStub from '../components/AuthSigningStub'
 import { withAuthError } from '../auth/authErrors'
 import { useSession } from '../context/SessionContext'
 
@@ -20,11 +21,7 @@ export default function Auth() {
   const destination = legacyCode ? withAuthError(next, legacyCode) : next
 
   if (loading) {
-    return (
-      <section className="page-pad">
-        <p>Loading…</p>
-      </section>
-    )
+    return <AuthSigningStub status="Loading…" />
   }
 
   if (signedIn && !legacyCode) {

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
+import { SignInGateNavLink } from './SignInGateLink'
 import { getSector, getSuite } from '../data/suites'
 import { getLenis, prefersReducedMotion } from '../lib/motion'
+import { useSession } from '../context/SessionContext'
 
 const links = [
   { to: '/products', label: 'Products' },
@@ -15,6 +17,15 @@ function HomeIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+    </svg>
+  )
+}
+
+function UserIcon() {
+  return (
+    <svg viewBox="0 0.25 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M6 20v-1.5c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5V20" />
     </svg>
   )
 }
@@ -38,6 +49,7 @@ function placeLabel(pathname) {
   if (pathname === '/') return 'Hackstreet'
   if (pathname === '/products') return 'Products'
   if (pathname === '/about') return 'About'
+  if (pathname === '/profile') return 'Profile'
   if (pathname === '/collaborate') return 'Collaborate'
 
   const sectorMatch = pathname.match(/^\/products\/sector\/([^/]+)$/)
@@ -57,6 +69,7 @@ function focusablesIn(root) {
 }
 
 export default function Nav() {
+  const { user, signedIn } = useSession()
   const [menuOpen, setMenuOpen] = useState(false)
   const [closing, setClosing] = useState(false)
   const [shell, setShell] = useState(null)
@@ -285,15 +298,18 @@ export default function Nav() {
                   transform: `translateX(${chip.x}px)`,
                 }}
               />
-              {links.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-                >
-                  {link.label}
-                </NavLink>
-              ))}
+              {links.map((link) => {
+                const Comp = link.to === '/products' ? SignInGateNavLink : NavLink
+                return (
+                  <Comp
+                    key={link.to}
+                    to={link.to}
+                    className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+                  >
+                    {link.label}
+                  </Comp>
+                )
+              })}
             </nav>
 
             <button
@@ -324,19 +340,35 @@ export default function Nav() {
             inert={!menuOpen ? true : undefined}
           >
             <nav className="nav__sheet-nav" aria-label="Mobile">
-              {links.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-                  onClick={closeMenu}
-                >
-                  {link.label}
-                </NavLink>
-              ))}
+              {links.map((link) => {
+                const Comp = link.to === '/products' ? SignInGateNavLink : NavLink
+                return (
+                  <Comp
+                    key={link.to}
+                    to={link.to}
+                    className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+                    onClick={closeMenu}
+                  >
+                    {link.label}
+                  </Comp>
+                )
+              })}
             </nav>
           </div>
         </div>
+
+        {signedIn && !menuOpen ? (
+          <Link
+            className="nav__pill nav__pill--user"
+            to="/profile"
+            aria-label={`Profile, ${user.displayName || user.email}`}
+            onClick={closeMenu}
+          >
+            <span className="nav__home" aria-hidden="true">
+              <UserIcon />
+            </span>
+          </Link>
+        ) : null}
       </header>
     </>
   )

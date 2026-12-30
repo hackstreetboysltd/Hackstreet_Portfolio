@@ -62,6 +62,17 @@ export function clearGooglePending() {
   }
 }
 
-export function statesMatch(a, b) {
-  return a.length === b.length && a === b
+/** True when the URL still carries an OAuth code handoff (boot /me must wait). */
+export function hasOauthHandoffParams(search = typeof window !== 'undefined' ? window.location.search : '') {
+  const params = new URLSearchParams(search)
+  return Boolean(params.get('code') && params.get('state'))
+}
+
+export function statesMatch(left, right) {
+  if (left.length !== right.length || left.length < 32) return false
+  let diff = 0
+  for (let i = 0; i < left.length; i += 1) {
+    diff |= left.charCodeAt(i) ^ right.charCodeAt(i)
+  }
+  return diff === 0
 }

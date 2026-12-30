@@ -1,9 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { api } from '../lib/api'
-import { withAuthError } from '../auth/authErrors'
+import AuthSigningStub from '../components/AuthSigningStub'
+import { googlePostErrorCode, oauthQueryErrorCode, withAuthError } from '../auth/authErrors'
 import { clearGooglePending, readGooglePending, statesMatch } from '../auth/googlePkce'
 import { useSession } from '../context/SessionContext'
+import { api } from '../lib/api'
+
+const completingKeys = new Set()
+
+/** Test-only: OAuth completion keys persist across remounts in the same JS realm. */
+export function resetOauthCompletingKeysForTests() {
+  completingKeys.clear()
+}
 
 function oauthReturnPath(pending, fallback = '/products') {
   const path = pending?.nextPath || fallback
@@ -15,17 +23,14 @@ export default function AuthGoogle() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { refresh } = useSession()
-  const [message, setMessage] = useState('Finishing sign-in…')
-
   useEffect(() => {
-    let cancelled = false
     async function finish() {
       const pending = readGooglePending()
       const returnTo = oauthReturnPath(pending)
 
       const err = params.get('error')
       if (err) {
-        const code = err === 'access_denied' ? 'google_denied' : 'google_network'
+        const code = oauthQueryErrorCode(err)
         navigate(withAuthError(returnTo, code), { replace: true })
         return
       }
@@ -36,30 +41,27 @@ export default function AuthGoogle() {
         navigate(withAuthError(returnTo, 'google_state'), { replace: true })
         return
       }
+
+      const key = `${state}:${code.length}`
+      if (completingKeys.has(key)) return
+      completingKeys.add(key)
+
       try {
-        await api('/api/auth/google/callback', {
+        const user = await api('/api/auth/google/callback', {
           method: 'POST',
           body: JSON.stringify({ code, verifier: pending.verifier }),
         })
         clearGooglePending()
-        await refresh()
-        if (!cancelled) navigate(returnTo, { replace: true })
-      } catch {
-        if (!cancelled) {
-          setMessage('Sign-in failed.')
-          navigate(withAuthError(returnTo, 'google_network'), { replace: true })
-        }
+        await refresh(user)
+        navigate(returnTo, { replace: true })
+      } catch (caught) {
+        clearGooglePending()
+        const codeErr = googlePostErrorCode(caught)
+        navigate(withAuthError(returnTo, codeErr), { replace: true })
       }
     }
     void finish()
-    return () => {
-      cancelled = true
-    }
   }, [params, navigate, refresh])
 
-  return (
-    <section className="page-pad">
-      <p role="status">{message}</p>
-    </section>
-  )
+  return <AuthSigningStub />
 }

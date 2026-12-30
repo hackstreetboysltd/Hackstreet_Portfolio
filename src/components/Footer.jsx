@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import SignInGateLink from './SignInGateLink'
 
 function InstagramIcon() {
   return (
@@ -41,7 +42,7 @@ export default function Footer() {
           </a>
         </div>
         <nav className="footer__links" aria-label="Footer">
-          <Link to="/products">Products</Link>
+          <SignInGateLink to="/products">Products</SignInGateLink>
           <Link to="/about">About us</Link>
           <Link to="/collaborate">Collaborate</Link>
         </nav>
