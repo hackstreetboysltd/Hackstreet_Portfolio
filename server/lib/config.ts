@@ -12,7 +12,8 @@ const ConfigSchema = z.object({
   PUBLIC_APP_URL: z.string().url().default('http://localhost:5173'),
   COOKIE_SECURE: z.boolean().default(false),
   EMAILJS_SERVICE_ID: z.string().optional(),
-  EMAILJS_TEMPLATE_RECEIPT: z.string().optional(),
+  EMAILJS_TEMPLATE_ID: z.string().optional(),
+  EMAILJS_PUBLIC_KEY: z.string().optional(),
   EMAILJS_PRIVATE_KEY: z.string().optional(),
   COMPANY_EMAIL: z.string().email().optional(),
 })
@@ -33,10 +34,11 @@ export function loadConfig(): Config {
       process.env.PUBLIC_APP_URL ??
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:5173'),
     COOKIE_SECURE: process.env.NODE_ENV === 'production',
-    EMAILJS_SERVICE_ID: process.env.EMAILJS_SERVICE_ID,
-    EMAILJS_TEMPLATE_RECEIPT: process.env.EMAILJS_TEMPLATE_RECEIPT,
-    EMAILJS_PRIVATE_KEY: process.env.EMAILJS_PRIVATE_KEY,
-    COMPANY_EMAIL: process.env.COMPANY_EMAIL ?? process.env.VITE_COMPANY_EMAIL,
+    EMAILJS_SERVICE_ID: process.env.EMAILJS_SERVICE_ID?.trim() || undefined,
+    EMAILJS_TEMPLATE_ID: process.env.EMAILJS_TEMPLATE_ID?.trim() || undefined,
+    EMAILJS_PUBLIC_KEY: process.env.EMAILJS_PUBLIC_KEY?.trim() || undefined,
+    EMAILJS_PRIVATE_KEY: process.env.EMAILJS_PRIVATE_KEY?.trim() || undefined,
+    COMPANY_EMAIL: process.env.COMPANY_EMAIL?.trim() || process.env.VITE_COMPANY_EMAIL?.trim() || undefined,
   }
   return ConfigSchema.parse(raw)
 }

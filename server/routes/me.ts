@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import type pg from 'pg'
 import { requireUser } from '../lib/session.js'
+import { listQuotes } from '../lib/quotes.js'
 
 export function meRouter(pool: pg.Pool): Router {
   const r = Router()
@@ -25,6 +26,14 @@ export function meRouter(pool: pg.Pool): Router {
           name: row.name,
         })),
       })
+    } catch (err) {
+      next(err)
+    }
+  })
+
+  r.get('/quotes', requireUser, async (req, res, next) => {
+    try {
+      res.json({ quotes: await listQuotes(pool, req.user!.id) })
     } catch (err) {
       next(err)
     }

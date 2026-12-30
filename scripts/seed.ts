@@ -1,5 +1,5 @@
-import { loadEnvFiles } from '../api/lib/loadEnv.js'
-import { upsertAppCatalog } from '../api/lib/migrate.js'
+import { loadEnvFiles } from '../server/lib/loadEnv.js'
+import { upsertAppCatalog } from '../server/lib/migrate.js'
 
 loadEnvFiles()
 const n = await upsertAppCatalog()

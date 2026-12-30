@@ -1,62 +1,39 @@
-import emailjs from '@emailjs/browser'
+import { ApiError, api } from './api'
+import { DEFAULT_COMPANY_EMAIL, quoteInput } from './quoteCalculator'
 
-const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID
-const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-const buyTemplate = import.meta.env.VITE_EMAILJS_TEMPLATE_BUY
-const collabTemplate = import.meta.env.VITE_EMAILJS_TEMPLATE_COLLAB
+export const companyEmail = import.meta.env.VITE_COMPANY_EMAIL || DEFAULT_COMPANY_EMAIL
 
-export const companyEmail =
-  import.meta.env.VITE_COMPANY_EMAIL || 'hello@hackstreetboys.com'
-
-function missingConfig(kind) {
-  if (!serviceId || !publicKey) return true
-  if (kind === 'buy' && !buyTemplate) return true
-  if (kind === 'collab' && !collabTemplate) return true
-  return false
+async function post(kind, payload) {
+  try {
+    return await api(`/api/email/${kind}`, { method: 'POST', body: JSON.stringify(payload) })
+  } catch (err) {
+    // Errors without an API message (network failure, proxy error) get a readable one.
+    if (err instanceof ApiError && [401, 422, 429, 502, 503].includes(err.status) && err.message) {
+      throw err
+    }
+    throw new Error('We could not send the email. Please try again.')
+  }
 }
 
-export async function sendBuyRequest(payload) {
-  if (missingConfig('buy')) {
-    throw new Error(
-      'Buy requests are not connected yet. Add the EmailJS keys, then try again.',
-    )
-  }
+const pendingQuotes = new Set()
 
-  await emailjs.send(
-    serviceId,
-    buyTemplate,
-    {
-      to_email: companyEmail,
-      request_type: 'Buy',
-      suite_name: payload.suiteName,
-      from_name: payload.name,
-      from_email: payload.email,
-      organisation: payload.organisation,
-      message: payload.note,
-    },
-    { publicKey },
-  )
+/** Sends the quote; the API also saves it to the user's profile. */
+export function sendQuoteEmail(quote) {
+  const request = post('quote', { ...quoteInput(quote), reference: quote.reference })
+  const settled = request.catch(() => {}).finally(() => pendingQuotes.delete(settled))
+  pendingQuotes.add(settled)
+  return request
 }
 
-export async function sendCollabRequest(payload) {
-  if (missingConfig('collab')) {
-    throw new Error(
-      'Collaboration requests are not connected yet. Add the EmailJS keys, then try again.',
-    )
-  }
+/** Resolves once quotes issued in this tab have finished sending. */
+export function quotesSettled() {
+  return Promise.all(pendingQuotes)
+}
 
-  await emailjs.send(
-    serviceId,
-    collabTemplate,
-    {
-      to_email: companyEmail,
-      request_type: 'Collaborate',
-      intent: payload.intent,
-      suite_or_service: payload.target,
-      from_name: payload.name,
-      from_email: payload.email,
-      message: payload.message,
-    },
-    { publicKey },
-  )
+export function sendCollabRequest(payload) {
+  return post('collab', payload)
+}
+
+export function sendProductQuestion(payload) {
+  return post('question', payload)
 }

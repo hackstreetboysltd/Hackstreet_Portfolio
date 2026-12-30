@@ -1,8 +1,9 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import RequestForm from '../components/RequestForm'
+import SignInGateLink from '../components/SignInGateLink'
+import { customServices } from '../data/customServices'
 import { homeSectors, sectors } from '../data/suites'
 import { useApps } from '../hooks/useApps'
 import { sendCollabRequest } from '../lib/email'
@@ -47,7 +48,7 @@ const advantages = [
   'We read every request and reply from the company inbox.',
 ]
 
-const customServices = ['Custom software', 'Product build', 'Rollout and support']
+const serviceTitles = customServices.map((service) => service.title)
 const catalogSectors = homeSectors()
 const ticker = 'Where software finds people'
 
@@ -123,7 +124,7 @@ export default function About() {
     { value: sectors.length, copy: `${sectors.length} sectors, from finance and health to events.` },
     {
       value: customServices.length,
-      copy: `${customServices.length} custom services: software, product builds, and rollout and support.`,
+      copy: `${customServices.length} custom services, from websites to launch and support.`,
     },
   ]
 
@@ -329,9 +330,9 @@ export default function About() {
               <p>
                 Each app does one clear job, so you can see what it is for before you commit.
               </p>
-              <Link className="ab-btn" to="/products">
+              <SignInGateLink className="ab-btn" to="/products">
                 <Roll>Our products</Roll>
-              </Link>
+              </SignInGateLink>
             </div>
           </div>
           <div className="ab-ticker" aria-hidden="true">
@@ -415,9 +416,9 @@ export default function About() {
           <div className="ab-sectors__side">
             <img src="/images/home-close.jpg" alt="" loading="lazy" />
             <Heading text="Our sectors" />
-            <Link className="ab-btn ab-sectors__all" to="/products">
+            <SignInGateLink className="ab-btn ab-sectors__all" to="/products">
               <Roll>All products</Roll>
-            </Link>
+            </SignInGateLink>
             <div className="ab-sectors__nav">
               <div className="ab-progress" aria-hidden="true">
                 <span style={{ transform: `scaleX(${(active + 1) / catalogSectors.length})` }} />
@@ -454,13 +455,13 @@ export default function About() {
                     <p>{item.blurb}</p>
                   </div>
                 </div>
-                <Link
+                <SignInGateLink
                   className="ab-sector__go"
                   to={item.path}
                   aria-label={`View ${item.sector} software`}
                 >
                   <span aria-hidden="true">+</span>
-                </Link>
+                </SignInGateLink>
               </li>
             ))}
           </ol>
@@ -495,10 +496,10 @@ export default function About() {
                     })
                   }
                   fields={[
-                    { name: 'name', label: 'Your name', autoComplete: 'name' },
-                    { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
-                    { name: 'target', label: 'Service', type: 'select', options: customServices },
-                    { name: 'message', label: 'What should we know?', type: 'textarea' },
+                    { name: 'name', label: 'Your name', autoComplete: 'name', maxLength: 120 },
+                    { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', maxLength: 254 },
+                    { name: 'target', label: 'Service', type: 'select', options: serviceTitles },
+                    { name: 'message', label: 'What should we know?', type: 'textarea', maxLength: 4000 },
                   ]}
                 />
               </div>

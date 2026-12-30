@@ -30,9 +30,30 @@
   --chart-soft: #ced8ff;
   --chart-hot: #244cff;
   --white: #ffffff;
-  --space: clamp(1.25rem, 4vw, 4rem);
+  /* One "fluid vw": equals 1vw at 1440x900 and also responds to screen height. */
+  --fvw: calc(0.7vw + 0.48vh);
+  --space: clamp(1rem, calc(0.35rem + 3.6vw), 4rem);
+  --gutter: max(var(--space), calc((100% - var(--max)) / 2 + var(--space)));
   --nav-h: 4.25rem;
-  --max: 1440px;
+  --max: 90rem;
+
+  /* Fluid type and spacing. Headings and spacing vary more than body text. */
+  --text-min: max(11px, 0.6875rem);
+  --type-label: max(var(--text-min), clamp(0.72rem, calc(0.7rem + 0.05 * var(--fvw)), 0.75rem));
+  --type-small: clamp(0.85rem, calc(0.82rem + 0.1 * var(--fvw)), 0.95rem);
+  --type-body: clamp(1rem, calc(0.96rem + 0.08 * var(--fvw)), 1.1rem);
+  --type-lede: clamp(1rem, calc(0.94rem + 0.3 * var(--fvw)), 1.25rem);
+  --type-h3: clamp(1.2rem, calc(1.05rem + 0.65 * var(--fvw)), 1.75rem);
+  --type-h2: clamp(1.9rem, calc(1.2rem + 3.4 * var(--fvw)), 4.4rem);
+  --type-h1: clamp(2.1rem, calc(1.2rem + 4.8 * var(--fvw)), 5.5rem);
+  --gap-sm: clamp(0.5rem, calc(0.35rem + 0.5 * var(--fvw)), 0.9rem);
+  --gap-md: clamp(0.85rem, calc(0.6rem + 1.05 * var(--fvw)), 1.75rem);
+  --gap-lg: clamp(1.4rem, calc(0.9rem + 2.4 * var(--fvw)), 3.25rem);
+  --card-pad: clamp(1rem, calc(0.8rem + 0.8 * var(--fvw)), 1.75rem);
+  --section-top: clamp(1.5rem, calc(1.2rem + 1.2 * var(--fvw)), 2.5rem);
+  --section-bottom: clamp(3rem, calc(2.4rem + 3 * var(--fvw)), 5.5rem);
+  --modal-edge: clamp(0.75rem, 3vmin, 1.5rem);
+  --modal-pad: clamp(1rem, calc(0.7rem + 1.6 * var(--fvw)), 1.5rem);
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-display: "Syne", system-ui, sans-serif;
   --font: var(--font-sans);
@@ -54,7 +75,22 @@ h4 {
   box-sizing: border-box;
 }
 
+@supports (height: 1svh) {
+  :root {
+    --fvw: calc(0.7vw + 0.48svh);
+  }
+}
+
 html {
+  /* About 14px on small phones, 16px at 1440x900, up to 20px on very large screens.
+     The percentage share keeps user font settings and browser zoom working. */
+  font-size: clamp(
+    87.5%,
+    max(calc(80.2% + 0.22 * var(--fvw)), calc(57% + 0.478 * var(--fvw))),
+    125%
+  );
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scroll-behavior: auto;
   overflow-x: clip;
   scroll-padding-top: var(--nav-h);
@@ -69,6 +105,15 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: clip;
   max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+:where(video, canvas, iframe, input, select, textarea, button) {
+  max-width: 100%;
+}
+
+:where(input, select, textarea) {
+  min-width: 0;
 }
 
 button,
@@ -217,6 +262,245 @@ img {
   }
 }
 
+.page main:has(.auth-signing) {
+  min-height: 0;
+}
+
+@keyframes auth-hold-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auth-hold-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auth-hold-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auth-hold-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auth-signing {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  min-height: 100svh;
+  padding: var(--modal-edge);
+  box-sizing: border-box;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--navy) 72%, transparent);
+  backdrop-filter: blur(6px);
+  animation: auth-hold-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-signing--solo {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.auth-hold {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--cream-text);
+  position: relative;
+}
+
+.auth-hold--solo {
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.auth-hold--rich {
+  width: min(26rem, 100%);
+  padding: clamp(1.5rem, 4vw, 2rem) clamp(1.25rem, 4vw, 1.75rem) 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--navy-line));
+  border-radius: 1.35rem;
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--navy-panel) 92%, transparent),
+      color-mix(in srgb, var(--navy-deep) 98%, transparent)
+    );
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.auth-hold--rich::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black, transparent);
+  pointer-events: none;
+}
+
+.auth-hold__orbit {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 auto 1rem;
+  flex-shrink: 0;
+}
+
+.auth-hold__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.auth-hold__ring--outer {
+  inset: 2px;
+  opacity: 0.5;
+}
+
+.auth-hold__ring--mid {
+  inset: 0.875rem;
+  border-style: dashed;
+  opacity: 0.65;
+  animation: auth-hold-orbit 14s linear infinite;
+}
+
+.auth-hold__ring--sweep {
+  inset: 0.375rem;
+  border-color: transparent;
+  border-top-color: color-mix(in srgb, var(--gold-btn) 85%, white);
+  border-right-color: color-mix(in srgb, var(--gold-btn) 25%, transparent);
+  animation: auth-hold-sweep 2.4s linear infinite;
+}
+
+.auth-hold__core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin: -0.325rem 0 0 -0.325rem;
+  border-radius: 50%;
+  background: var(--gold-btn);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--gold-btn) 55%, transparent);
+  animation: auth-hold-pulse 1.8s ease-in-out infinite;
+}
+
+.auth-hold__node {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: -0.2rem 0 0 -0.2rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold-btn) 90%, white);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--gold-btn) 40%, transparent);
+  animation: auth-hold-node 3.2s linear infinite;
+}
+
+.auth-hold__node--b {
+  animation-delay: -1.07s;
+}
+
+.auth-hold__node--c {
+  animation-delay: -2.13s;
+}
+
+@keyframes auth-hold-node {
+  from {
+    transform: rotate(0deg) translateY(-2.15rem) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateY(-2.15rem) rotate(-360deg);
+  }
+}
+
+.auth-hold__copy {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-hold__eyebrow {
+  margin: 0 0 0.5rem;
+  font-family: var(--mono);
+  font-size: var(--text-min);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold-btn) 75%, var(--muted));
+}
+
+.auth-hold h1 {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.auth-hold__lede {
+  margin: 0 auto 0.85rem;
+  max-width: 20rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.auth-hold__status {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(0.8rem, 2.5vw, 0.88rem);
+  letter-spacing: 0.05em;
+  color: var(--gold-btn);
+}
+
+.auth-hold__footer {
+  margin-top: 1.15rem;
+  font-size: 0.92rem;
+}
+
+.auth-hold__footer a {
+  color: var(--gold-btn);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .page:has(.auth-modal-overlay) > .footer {
   display: none;
 }
@@ -228,24 +512,27 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: var(--modal-edge);
   background: rgba(4, 8, 18, 0.72);
   backdrop-filter: blur(14px);
 }
 
 .auth-modal-card {
   position: relative;
-  width: min(100%, 420px);
-  padding: 28px 24px 24px;
-  border-radius: 20px;
+  width: min(100%, 26.25rem);
+  padding: clamp(1.1rem, 3svh, 1.75rem) var(--modal-pad) clamp(1rem, 3svh, 1.5rem);
+  border-radius: 1.25rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: color-mix(in srgb, #0a0f1d 55%, #151c2e);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   color: #f3f4f6;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .auth-modal-card h1 {
-  margin: 0 0 20px;
+  margin: 0 0 1.25rem;
   font-size: 1.35rem;
   text-align: center;
 }
@@ -254,10 +541,10 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 0.75rem;
   width: 100%;
-  margin-top: 8px;
-  padding: 12px 16px;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
   border: 1px solid #dadce0;
   border-radius: 999px;
   background: #fff;
@@ -286,8 +573,8 @@ img {
 .auth-modal-back {
   display: block;
   width: 100%;
-  margin-top: 14px;
-  padding: 8px;
+  margin-top: 0.875rem;
+  padding: 0.5rem;
   border: none;
   background: transparent;
   color: #9ca3af;
@@ -296,6 +583,7 @@ img {
   font: inherit;
 }
 
+.catalog-gate-shell.is-auth-locked,
 .app-detail-shell.is-auth-locked {
   pointer-events: none;
   user-select: none;
@@ -317,18 +605,33 @@ img {
   text-decoration: none;
 }
 
+.page-pad {
+  width: 100%;
+  padding: calc(var(--nav-h) + var(--section-top)) var(--gutter) var(--section-bottom);
+}
+
+.page-pad h1 {
+  margin: 0;
+  font-size: var(--type-h3);
+}
+
+.page-pad h2 {
+  font-size: clamp(1.1rem, calc(1rem + 0.4vw), 1.4rem);
+}
+
 .admin-shell__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
 }
 
 .admin-shell__nav {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .admin-shell__nav a {
@@ -343,10 +646,11 @@ img {
 
 .admin-panel__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .admin-list {
@@ -354,36 +658,44 @@ img {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .admin-list a {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
   text-decoration: none;
   color: inherit;
 }
 
+.admin-list a > :first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
 .admin-form {
   display: grid;
-  gap: 14px;
-  max-width: 640px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  max-width: 40rem;
 }
 
 .admin-form label {
   display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
   font-size: 0.9rem;
 }
 
 .admin-form input,
 .admin-form textarea {
-  padding: 10px 12px;
-  border-radius: 10px;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(0, 0, 0, 0.2);
   color: inherit;
@@ -394,12 +706,12 @@ img {
   display: flex !important;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .admin-form__actions {
   display: flex;
-  gap: 12px;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 
@@ -415,7 +727,7 @@ img {
 
 .admin-table th,
 .admin-table td {
-  padding: 10px 8px;
+  padding: 0.625rem 0.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   text-align: left;
 }
@@ -423,14 +735,14 @@ img {
 .admin-hint {
   color: #9ca3af;
   font-size: 0.88rem;
-  margin-bottom: 12px;
+  margin-bottom: 0.75rem;
 }
 
 .btn--ghost {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: inherit;
-  padding: 10px 16px;
+  padding: 0.625rem 1rem;
   border-radius: 999px;
   cursor: pointer;
   font: inherit;
@@ -447,5 +759,14 @@ img {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* iOS zooms the page when a focused field is smaller than 16px. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+  select,
+  textarea {
+    font-size: max(1rem, 1rem) !important;
   }
 }

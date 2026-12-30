@@ -1,7 +1,8 @@
 export const suites = [
   {
     slug: 'sacco-management',
-    name: 'Hackstreet Akiba',
+    name: 'SACCO Software',
+    brandName: 'Hackstreet Akiba',
     aliases: ['SACCO management system', 'Mo-Shakers', 'Akiba'],
     logo: '/images/logos/sacco-management.svg',
     cardHue: ['#16325c', '#c4a15a'],
@@ -23,7 +24,8 @@ export const suites = [
   },
   {
     slug: 'digital-apps-marketplace',
-    name: 'Hackstreet Shiriki',
+    name: 'Apps Marketplace',
+    brandName: 'Hackstreet Shiriki',
     aliases: ['Digital apps marketplace', 'Shiriki'],
     logo: '/images/logos/digital-apps-marketplace.svg',
     cardHue: ['#2a245c', '#7a68c4'],
@@ -45,7 +47,8 @@ export const suites = [
   },
   {
     slug: 'nse-investor-tracker',
-    name: 'Hackstreet Dira',
+    name: 'NSE Investor Tracker',
+    brandName: 'Hackstreet Dira',
     aliases: ['NSE investor tracker', 'Investor Pulse', 'Dira'],
     logo: '/images/logos/nse-investor-tracker.svg',
     cardHue: ['#0d3a46', '#2f9a8e'],
@@ -67,7 +70,8 @@ export const suites = [
   },
   {
     slug: 'team-operations-portal',
-    name: 'Hackstreet Internal App',
+    name: 'Team Operations Portal',
+    brandName: 'Hackstreet Internal App',
     aliases: ['Team operations portal', 'Internal App'],
     logo: '/images/logos/team-operations-portal.svg',
     cardHue: ['#1c3348', '#5b7c96'],
@@ -89,7 +93,8 @@ export const suites = [
   },
   {
     slug: 'trading-learning-platform',
-    name: 'Hackstreet Soko',
+    name: 'Trading Academy',
+    brandName: 'Hackstreet Soko',
     aliases: ['Trading learning platform', 'Tradey Markets', 'Soko'],
     logo: '/images/logos/trading-learning-platform.svg',
     cardHue: ['#5a2c12', '#d4893a'],
@@ -111,8 +116,9 @@ export const suites = [
   },
   {
     slug: 'shared-investment-pot',
-    name: 'Hackstreet Mfuko',
-    aliases: ['Shared investment pot', 'PesaMatters', 'Mfuko'],
+    name: 'Group Investment Pot',
+    brandName: 'Hackstreet Mfuko',
+    aliases: ['Shared investment pot', 'Chama Pot', 'PesaMatters', 'Mfuko'],
     logo: '/images/logos/shared-investment-pot.svg',
     cardHue: ['#163d32', '#4f8f68'],
     job: 'Run a phone-first pot for one investment crew.',
@@ -133,7 +139,8 @@ export const suites = [
   },
   {
     slug: 'event-ticketing',
-    name: 'Hackstreet Sherehe',
+    name: 'Event Ticketing',
+    brandName: 'Hackstreet Sherehe',
     aliases: ['Event ticketing', 'Sherehe'],
     logo: '/images/logos/event-ticketing.svg',
     cardHue: ['#3a1838', '#b04d72'],
@@ -155,7 +162,8 @@ export const suites = [
   },
   {
     slug: 'home-healthcare-booking',
-    name: 'Hackstreet Afya',
+    name: 'Home Healthcare Booking',
+    brandName: 'Hackstreet Afya',
     aliases: ['Home healthcare booking', 'JANELL HEALTH', 'Afya'],
     logo: '/images/logos/home-healthcare-booking.svg',
     cardHue: ['#1a4540', '#6aaa8c'],
@@ -177,7 +185,8 @@ export const suites = [
   },
   {
     slug: 'software-testing-portal',
-    name: 'Hackstreet Jaribu',
+    name: 'Software Testing Portal',
+    brandName: 'Hackstreet Jaribu',
     aliases: ['Software testing portal', 'Testicon', 'Jaribu'],
     logo: '/images/logos/software-testing-portal.svg',
     cardHue: ['#27244e', '#5d6eae'],
@@ -199,8 +208,9 @@ export const suites = [
   },
   {
     slug: 'pupillage-management',
-    name: 'Hackstreet Sheria',
-    aliases: ['Pupillage management platform', 'Pupillage Manager', 'Sheria'],
+    name: 'Pupillage Manager',
+    brandName: 'Hackstreet Sheria',
+    aliases: ['Pupillage management platform', 'Sheria'],
     logo: '/images/logos/pupillage-management.svg',
     cardHue: ['#3a2030', '#8c5162'],
     job: 'Follow Kenya School of Law pupillage from one programme desk.',
@@ -221,7 +231,8 @@ export const suites = [
   },
   {
     slug: 'neighbourhood-delivery',
-    name: 'Hackstreet Mtaani',
+    name: 'Neighbourhood Delivery',
+    brandName: 'Hackstreet Mtaani',
     aliases: ['Neighbourhood delivery marketplace', 'Mtaani'],
     logo: '/images/logos/neighbourhood-delivery.svg',
     cardHue: ['#5c2a20', '#c56a3c'],
@@ -242,6 +253,14 @@ export const suites = [
     cardAlt: 'Hands sealing a packed cardboard box',
   },
 ]
+
+export function officialName(app) {
+  return app?.brandName?.trim() || app?.name || ''
+}
+
+export function displayName(app) {
+  return app?.name || ''
+}
 
 export function getSuite(slug) {
   return suites.find((suite) => suite.slug === slug) ?? null

@@ -2,6 +2,7 @@ export type AppRow = {
   id: string
   slug: string
   name: string
+  brand_name: string
   aliases: string[]
   logo: string
   card_hue: string[]
@@ -27,6 +28,7 @@ export function rowToPublicApp(row: AppRow) {
     id: row.id,
     slug: row.slug,
     name: row.name,
+    brandName: row.brand_name ?? '',
     aliases: row.aliases ?? [],
     logo: row.logo,
     cardHue: row.card_hue ?? [],
@@ -51,6 +53,7 @@ export function parseAppRow(r: Record<string, unknown>): AppRow {
     id: String(r.id),
     slug: String(r.slug),
     name: String(r.name),
+    brand_name: String(r.brand_name ?? ''),
     aliases: (r.aliases as string[]) ?? [],
     logo: String(r.logo ?? ''),
     card_hue: (r.card_hue as string[]) ?? [],

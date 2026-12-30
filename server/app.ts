@@ -9,6 +9,7 @@ import { meRouter } from './routes/me.js'
 import { checkoutRouter } from './routes/checkout.js'
 import { webhooksRouter } from './routes/webhooks.js'
 import { adminRouter } from './routes/admin.js'
+import { emailRouter } from './routes/email.js'
 
 export function createApp() {
   const config = loadConfig()
@@ -48,6 +49,7 @@ export function createApp() {
   app.use('/api/apps', appsRouter(pool!))
   app.use('/api/me', meRouter(pool!))
   app.use('/api/checkout', checkoutRouter(pool!, config))
+  app.use('/api/email', emailRouter(pool!, config))
   app.use('/api/admin', adminRouter(pool!, config))
 
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

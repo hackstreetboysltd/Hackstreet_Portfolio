@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import AuthModal from '../components/AuthModal'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import GetAppFlow from '../components/checkout/GetAppFlow'
 import PhotoStage from '../components/PhotoStage'
 import Icon from '../components/app-detail/Icon'
@@ -8,11 +7,9 @@ import StarRow from '../components/app-detail/StarRow'
 import SuccessCheck from '../components/app-detail/SuccessCheck'
 import MediaGallery from '../components/app-detail/MediaGallery'
 import '../components/app-detail/app-detail.css'
-import { sectorPath } from '../data/suites'
-import { companyEmail } from '../lib/email'
+import { officialName, sectorPath } from '../data/suites'
+import { companyEmail, sendProductQuestion } from '../lib/email'
 import { formatKsh } from '../lib/api'
-import { authErrorMessage, stripAuthErrorFromSearch } from '../auth/authErrors'
-import { useSession } from '../context/SessionContext'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { useApp, useApps } from '../hooks/useApps'
 import { getLenis } from '../lib/motion'
@@ -163,10 +160,7 @@ function RelatedCard({ suite, liked, onLike }) {
         }
       }}
     >
-      <div
-        className="card-thumb-wrapper"
-        style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', marginBottom: 16 }}
-      >
+      <div className="card-thumb-wrapper">
         <div className="card-thumb" style={{ position: 'relative' }}>
           <img className="media-bitmap" src={suite.cardImage || suite.image} alt="" loading="lazy" />
           <div
@@ -221,6 +215,7 @@ function AppDetail({ suite, allApps }) {
   const [question, setQuestion] = useState('')
   const [questionError, setQuestionError] = useState('')
   const [questionSent, setQuestionSent] = useState(false)
+  const [questionBusy, setQuestionBusy] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const ratingValue = rating?.score || 0
@@ -296,17 +291,24 @@ function AppDetail({ suite, allApps }) {
     }
   }
 
-  const sendQuestion = () => {
+  const sendQuestion = async () => {
+    if (questionBusy) return
     const text = question.trim()
     if (text.length < 5) {
       setQuestionError('Please enter a valid question.')
       return
     }
     setQuestionError('')
-    const subject = encodeURIComponent(`Question about ${suite.name}`)
-    window.location.href = `mailto:${companyEmail}?subject=${subject}&body=${encodeURIComponent(text)}`
-    setQuestion('')
-    setQuestionSent(true)
+    setQuestionBusy(true)
+    try {
+      await sendProductQuestion({ appSlug: suite.slug, appName: suite.name, question: text })
+      setQuestion('')
+      setQuestionSent(true)
+    } catch (err) {
+      setQuestionError(err.message)
+    } finally {
+      setQuestionBusy(false)
+    }
   }
 
   const displayScore = hoverScore || score
@@ -334,7 +336,7 @@ function AppDetail({ suite, allApps }) {
   return (
     <div id="app-content" className="app-detail-module">
       <div className="container app-detail-wrapper">
-        <header className="app-header" style={{ border: 'none', marginBottom: 20 }}>
+        <header className="app-header" style={{ border: 'none', marginBottom: '1.25rem' }}>
           <div className="back-btn-container">
             <button type="button" className="back-link" aria-label="Back" title="Back" onClick={goBack}>
               <Icon name="chevron-left" />
@@ -377,7 +379,7 @@ function AppDetail({ suite, allApps }) {
             <nav
               className="app-nav"
               aria-label="App details"
-              style={{ marginBottom: 30, borderBottom: '1px solid var(--border-light)' }}
+              style={{ borderBottom: '1px solid var(--border-light)' }}
             >
               {TABS.map(({ id, label }) => (
                 <a
@@ -397,13 +399,18 @@ function AppDetail({ suite, allApps }) {
 
             {tab === 'overview' ? (
               <div id="tab-overview" className="tab-content active">
-                <div className="app-description" style={{ marginBottom: 30 }}>
+                <div className="app-description">
                   <div className="rich-text-body">
                     <p>{suite.job}</p>
                     <p>{suite.description}</p>
+                    {suite.brandName ? (
+                      <p>
+                        <strong>Official product name:</strong> {officialName(suite)}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
-                <div className="rich-content-section" style={{ marginBottom: 40 }}>
+                <div className="rich-content-section">
                   <h3>App features</h3>
                   <ul className="app-features-list">
                     {suite.does.map((item) => (
@@ -411,7 +418,7 @@ function AppDetail({ suite, allApps }) {
                     ))}
                   </ul>
                 </div>
-                <div className="system-requirements" style={{ marginTop: 30 }}>
+                <div className="system-requirements">
                   <div
                     className="bb-requirements-content"
                     style={{ fontSize: 'var(--text-body)', lineHeight: 1.6, color: '#d1d5db' }}
@@ -464,16 +471,22 @@ function AppDetail({ suite, allApps }) {
                     <textarea
                       id="faq-msg"
                       className="faq-input form-full"
-                      style={{ minHeight: 120 }}
+                      style={{ minHeight: '7.5rem' }}
                       placeholder="What would you like to know?"
                       aria-label="Your question"
                       value={question}
+                      maxLength={2000}
                       onChange={(event) => setQuestion(event.target.value)}
                       disabled={questionSent}
                     />
                     {!questionSent ? (
-                      <button type="button" className="btn-submit-faq" onClick={sendQuestion}>
-                        Send Question
+                      <button
+                        type="button"
+                        className="btn-submit-faq"
+                        disabled={questionBusy}
+                        onClick={sendQuestion}
+                      >
+                        {questionBusy ? 'Sending…' : 'Send Question'}
                       </button>
                     ) : null}
                   </div>
@@ -484,8 +497,7 @@ function AppDetail({ suite, allApps }) {
                   ) : null}
                   {questionSent ? (
                     <div className="faq-success" role="status" style={{ display: 'block' }}>
-                      <Icon name="check-circle" /> Your question is ready in your email app. Send it
-                      from there and we&apos;ll reply.
+                      <Icon name="check-circle" /> Your question was sent. We&apos;ll reply by email.
                     </div>
                   ) : null}
                 </div>
@@ -540,7 +552,7 @@ function AppDetail({ suite, allApps }) {
                 <div
                   id="apis-tab-container"
                   className="apis-list"
-                  style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
                 >
                   <EmptyState
                     title="No APIs listed"
@@ -560,6 +572,9 @@ function AppDetail({ suite, allApps }) {
                 <img src={suite.logo} alt={suite.name} />
               </div>
               <div className="bb-app-name">{suite.name}</div>
+              {suite.brandName && suite.brandName !== suite.name ? (
+                <div className="bb-app-brand">{officialName(suite)}</div>
+              ) : null}
               <div className="bb-vendor">
                 by{' '}
                 <Link to="/about" title="About Hackstreet Boys">
@@ -590,8 +605,8 @@ function AppDetail({ suite, allApps }) {
                   Get App
                 </button>
               )}
-              <div className="secondary-actions" style={{ marginTop: 12, display: 'grid', gap: 8 }} />
-              <div className="bb-tags" style={{ marginBottom: 5 }}>
+              <div className="secondary-actions" style={{ marginTop: '0.75rem', display: 'grid', gap: '0.5rem' }} />
+              <div className="bb-tags" style={{ marginBottom: '0.3125rem' }}>
                 {tags.map((tag) => (
                   <span key={tag}>#{tag}</span>
                 ))}
@@ -617,8 +632,8 @@ function AppDetail({ suite, allApps }) {
           <div
             className="related-apps-container page-row"
             style={{
-              marginTop: 'var(--section-gap, 24px)',
-              paddingTop: 'var(--section-gap, 24px)',
+              marginTop: 'var(--section-gap, 1.5rem)',
+              paddingTop: 'var(--section-gap, 1.5rem)',
               borderTop: '1px solid var(--border-light)',
               width: '100%',
             }}
@@ -770,22 +785,10 @@ function AppDetail({ suite, allApps }) {
 
 export default function ProductDetail() {
   const { slug } = useParams()
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
   const { app: suite, loading } = useApp(slug)
   const { apps: allApps } = useApps()
-  const { signedIn, loading: sessionLoading } = useSession()
-  const productPath = `/products/${slug}`
-  const [authError, setAuthError] = useState('')
-  const authErrorCode = searchParams.get('auth_error')
 
-  useEffect(() => {
-    if (!authErrorCode) return
-    setAuthError(authErrorMessage(authErrorCode))
-    setSearchParams(stripAuthErrorFromSearch(searchParams), { replace: true })
-  }, [authErrorCode, searchParams, setSearchParams])
-
-  if (loading || sessionLoading) {
+  if (loading) {
     return (
       <section className="page-panel">
         <p>Loading…</p>
@@ -804,20 +807,12 @@ export default function ProductDetail() {
     )
   }
 
-  const leaveApp = () => {
-    if (window.history.length > 1) navigate(-1)
-    else navigate(sectorPath(suite.sector))
-  }
-
   return (
     <>
       <PhotoStage images={[{ src: suite.image, alt: suite.alt }]} active={0} />
-      <div className={`app-detail-shell${signedIn ? '' : ' is-auth-locked'}`} {...(!signedIn ? { inert: true } : {})}>
+      <div className="app-detail-shell">
         <AppDetail key={suite.slug} suite={suite} allApps={allApps} />
       </div>
-      {!signedIn ? (
-        <AuthModal nextPath={productPath} error={authError} onBack={leaveApp} />
-      ) : null}
     </>
   )
 }

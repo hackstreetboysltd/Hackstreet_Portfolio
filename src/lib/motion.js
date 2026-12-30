@@ -16,6 +16,14 @@ export function getLenis() {
   return lenisInstance
 }
 
+/** Lets marked inner scroll areas scroll natively until they reach an edge. */
+function pageShouldScroll({ deltaY, event }) {
+  const area = event.target?.closest?.('[data-nested-scroll]')
+  if (!area || !deltaY) return true
+  const remaining = area.scrollHeight - area.clientHeight - area.scrollTop
+  return deltaY > 0 ? remaining <= 1 : area.scrollTop <= 0
+}
+
 export function startSmoothScroll() {
   if (prefersReducedMotion() || lenisInstance) return undefined
 
@@ -26,6 +34,7 @@ export function startSmoothScroll() {
     smoothWheel: true,
     syncTouch: true,
     autoRaf: false,
+    virtualScroll: pageShouldScroll,
   })
 
   lenis.on('scroll', ScrollTrigger.update)

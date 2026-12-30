@@ -13,7 +13,7 @@ export default function StarRow({ value, interactive, onSelect, size, className 
         className={['stars', 'star-row-interactive', className].filter(Boolean).join(' ')}
         style={{
           display: 'inline-flex',
-          gap: 4,
+          gap: '0.25rem',
           ...(rootStyle || { fontSize: 'var(--text-subtitle)' }),
         }}
         onMouseLeave={() => setHover(0)}
