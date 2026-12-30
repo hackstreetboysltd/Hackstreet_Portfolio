@@ -26,7 +26,7 @@ let queries: string[]
 let server: Server | undefined
 
 const pool = {
-  query: vi.fn(async (sql: string) => {
+  query: vi.fn(async (sql: string, _params?: unknown[]) => {
     queries.push(sql)
     if (sql.startsWith('INSERT')) return { rows: [{ id: '1' }] }
     if (sql.startsWith('SELECT')) return { rows: [counts] }
@@ -76,6 +76,7 @@ beforeEach(() => {
   providerStatus = []
   counts = { sender_hour: 1, total_day: 1 }
   queries = []
+  pool.query.mockClear()
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubGlobal(
     'fetch',
@@ -123,6 +124,26 @@ describe('emailRouter', () => {
     const post = await start()
     expect((await post('quote', { ...quote, serviceId: 'nope' })).status).toBe(422)
     expect((await post('quote', { ...quote, reference: 'anything' })).status).toBe(422)
+    expect(queries).toHaveLength(0)
+  })
+
+  it('saves the server-priced quote for the session user, even without email', async () => {
+    const post = await start({ cfg: { PUBLIC_APP_URL: 'https://example.com' } as Config })
+    expect((await post('quote', { ...quote, totalMin: 1 })).status).toBe(503)
+    const [sql, params] = pool.query.mock.calls[0]
+    expect(sql).toContain('INSERT INTO quotes')
+    expect(params?.slice(0, 2)).toEqual(['u1', 'website'])
+    expect(JSON.parse(String(params?.[2]))).toMatchObject({
+      reference: quote.reference,
+      totalMin: 15000,
+    })
+  })
+
+  it('still sends the quote when saving it fails', async () => {
+    pool.query.mockRejectedValueOnce(new Error('db down'))
+    const post = await start()
+    expect((await post('quote', quote)).status).toBe(200)
+    expect(sent).toHaveLength(2)
   })
 
   it('releases quota when sending fails', async () => {
