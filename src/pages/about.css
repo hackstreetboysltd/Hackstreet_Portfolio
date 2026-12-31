@@ -804,9 +804,19 @@
 }
 
 .ab .request-form input,
-.ab .request-form textarea {
+.ab .request-form textarea,
+.ab .request-form .filter-select__button {
   border-radius: 4px;
   font: inherit;
+}
+
+.ab .request-form .filter-select__button.is-placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.ab .request-form .filter-select__button::after {
+  border-right-color: rgba(255, 255, 255, 0.78);
+  border-bottom-color: rgba(255, 255, 255, 0.78);
 }
 
 .ab .request-form .btn {

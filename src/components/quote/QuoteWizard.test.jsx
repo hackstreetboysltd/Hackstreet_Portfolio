@@ -258,6 +258,25 @@ describe('QuoteWizard', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('lets a dropdown accept only its listed options', () => {
+    renderWizard()
+    chooseIndividual()
+    const timeline = screen.getByLabelText(/^timeline$/i)
+    expect(timeline.tagName).toBe('BUTTON')
+    fireEvent.click(timeline)
+    fireEvent.keyDown(timeline, { key: 'A' })
+    expect(timeline.textContent).toBe('Choose one')
+    expect(screen.queryByText('No match')).toBeNull()
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Flexible',
+      'Within 1 month',
+      'Within 2 months',
+      'Within 3 months',
+    ])
+    fireEvent.click(screen.getByRole('option', { name: 'Within 1 month' }))
+    expect(timeline.textContent).toBe('Within 1 month')
+  })
+
   it('closes only an open dropdown on Escape', () => {
     const onClose = vi.fn()
     renderWizard(onClose)
