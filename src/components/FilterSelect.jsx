@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 function optionId(listId, index) {
   return `${listId}-option-${index}`
@@ -17,86 +17,49 @@ export default function FilterSelect({
   const fieldId = id || generatedId
   const listId = `${fieldId}-list`
   const rootRef = useRef(null)
-  const inputRef = useRef(null)
+  const buttonRef = useRef(null)
   const listRef = useRef(null)
   const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState(value)
   const [activeIndex, setActiveIndex] = useState(0)
 
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    const browsing = !needle || needle === value.trim().toLowerCase()
-    if (browsing) return options
-    return options.filter((option) => option.toLowerCase().includes(needle))
-  }, [options, query, value])
+  const openList = () => {
+    setOpen(true)
+    setActiveIndex(Math.max(0, options.findIndex((option) => option === value)))
+  }
 
-  const syncValidity = (nextValue) => {
-    const input = inputRef.current
-    if (!input) return
-    input.setCustomValidity(
-      required && !options.includes(nextValue) ? 'Choose one from the list.' : '',
-    )
+  const closeList = () => {
+    setOpen(false)
   }
 
   const commit = (option) => {
     onChange(option)
-    setQuery(option)
     setOpen(false)
-    syncValidity(option)
+    buttonRef.current?.focus()
   }
-
-  const commitOrRevert = (nextQuery) => {
-    const match = options.find(
-      (option) => option.toLowerCase() === nextQuery.trim().toLowerCase(),
-    )
-    if (match) {
-      commit(match)
-      return
-    }
-    setQuery(value)
-    syncValidity(value)
-  }
-
-  const openList = () => {
-    setOpen(true)
-    setQuery(value)
-    setActiveIndex(Math.max(0, options.findIndex((option) => option === value)))
-  }
-
-  useEffect(() => {
-    if (!open) setQuery(value)
-  }, [open, value])
-
-  useEffect(() => {
-    syncValidity(value)
-  }, [options, required, value])
 
   useEffect(() => {
     if (!open) return undefined
 
     const onPointerDown = (event) => {
-      if (!rootRef.current?.contains(event.target)) {
-        commitOrRevert(query)
-        setOpen(false)
-      }
+      if (!rootRef.current?.contains(event.target)) closeList()
     }
 
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [open, query, value, options])
+  }, [open])
 
   useEffect(() => {
     if (!open) return
     const active = listRef.current?.querySelector('[aria-selected="true"]')
     active?.scrollIntoView({ block: 'nearest' })
-  }, [activeIndex, filtered, open])
+  }, [activeIndex, open])
 
   const moveActive = (direction) => {
-    if (!filtered.length) return
+    if (!options.length) return
     setActiveIndex((current) => {
       const next = current + direction
-      if (next < 0) return filtered.length - 1
-      if (next >= filtered.length) return 0
+      if (next < 0) return options.length - 1
+      if (next >= options.length) return 0
       return next
     })
   }
@@ -122,101 +85,79 @@ export default function FilterSelect({
       return
     }
 
-    if (event.key === 'Enter' && open) {
+    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      if (filtered[activeIndex]) commit(filtered[activeIndex])
-      return
+      if (!open) {
+        openList()
+        return
+      }
+      if (options[activeIndex]) commit(options[activeIndex])
     }
 
     if (event.key === 'Escape' && open) {
       event.preventDefault()
-      setQuery(value)
-      setOpen(false)
+      closeList()
       return
     }
 
-    if (event.key === 'Tab' && open) {
-      commitOrRevert(query)
-      setOpen(false)
-    }
+    if (event.key === 'Tab' && open) closeList()
   }
 
   return (
     <div className={`filter-select${open ? ' is-open' : ''}`} ref={rootRef}>
-      <input
-        ref={inputRef}
+      <button
+        ref={buttonRef}
         id={fieldId}
-        name={name}
-        type="text"
+        className={`filter-select__button${value ? '' : ' is-placeholder'}`}
+        type="button"
         role="combobox"
-        autoComplete="off"
-        spellCheck="false"
-        required={required}
-        placeholder={placeholder}
-        value={open ? query : value}
         aria-expanded={open}
         aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={
-          open && filtered[activeIndex] ? optionId(listId, activeIndex) : undefined
-        }
-        onFocus={() => {
-          openList()
-          requestAnimationFrame(() => inputRef.current?.select())
-        }}
+        aria-haspopup="listbox"
+        aria-required={required || undefined}
+        aria-activedescendant={open && options[activeIndex] ? optionId(listId, activeIndex) : undefined}
         onClick={() => {
-          if (!open) openList()
-        }}
-        onChange={(event) => {
-          setQuery(event.target.value)
-          setOpen(true)
-          setActiveIndex(0)
+          if (open) closeList()
+          else openList()
         }}
         onKeyDown={handleKeyDown}
-        onBlur={(event) => {
-          if (rootRef.current?.contains(event.relatedTarget)) return
-          commitOrRevert(query)
-          setOpen(false)
-        }}
-      />
-      <button
-        className="filter-select__toggle"
-        type="button"
+      >
+        {value || placeholder}
+      </button>
+      <input
+        className="filter-select__validator"
         tabIndex={-1}
-        aria-label={open ? 'Close options' : 'Show options'}
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => {
-          if (open) {
-            commitOrRevert(query)
-            setOpen(false)
-            return
-          }
-          inputRef.current?.focus()
-          openList()
+        aria-hidden="true"
+        name={name}
+        value={value}
+        required={required}
+        onChange={() => {}}
+        onInvalid={(event) => {
+          event.preventDefault()
+          const firstInvalid = event.currentTarget.form?.querySelector(':invalid')
+          if (firstInvalid !== event.currentTarget) return
+          requestAnimationFrame(() => {
+            buttonRef.current?.focus()
+            openList()
+          })
         }}
       />
       {open ? (
         <ul className="filter-select__list" id={listId} role="listbox" ref={listRef}>
-          {filtered.length ? (
-            filtered.map((option, index) => (
-              <li
-                key={option}
-                id={optionId(listId, index)}
-                role="option"
-                aria-selected={index === activeIndex}
-                className={index === activeIndex ? 'is-active' : ''}
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => commit(option)}
-              >
-                {option}
-              </li>
-            ))
-          ) : (
-            <li className="filter-select__empty" role="presentation">
-              No match
+          {options.map((option, index) => (
+            <li
+              key={option}
+              id={optionId(listId, index)}
+              role="option"
+              aria-selected={index === activeIndex}
+              className={index === activeIndex ? 'is-active' : ''}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActiveIndex(index)}
+              onClick={() => commit(option)}
+            >
+              {option}
             </li>
-          )}
+          ))}
         </ul>
       ) : null}
     </div>
