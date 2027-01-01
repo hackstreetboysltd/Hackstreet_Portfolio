@@ -50,6 +50,7 @@ describe('authRouter google callback', () => {
       sub: 'sub-1',
       email: 'user@example.com',
       displayName: 'User',
+      pictureUrl: 'https://lh3.googleusercontent.com/a/photo=s96-c',
     })
     createSession.mockResolvedValue(undefined)
   })
@@ -100,10 +101,12 @@ describe('authRouter google callback', () => {
           const body = (await response.json()) as {
             email: string
             displayName: string
+            avatarUrl: string | null
             isStaff: boolean
           }
           expect(body.email).toBe('user@example.com')
           expect(body.displayName).toBe('User')
+          expect(body.avatarUrl).toBe('https://lh3.googleusercontent.com/a/photo=s96-c')
           expect(body.isStaff).toBe(false)
           expect(createSession).toHaveBeenCalledOnce()
           expect(verifyGoogleIdToken).toHaveBeenCalledWith('id-token', 'id', {

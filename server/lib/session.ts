@@ -11,6 +11,7 @@ export type SessionUser = {
   id: string
   email: string
   display_name: string | null
+  avatar_url: string | null
   isStaff: boolean
 }
 
@@ -76,9 +77,10 @@ export function attachSession(pool: pg.Pool, config: Config) {
         id: string
         email: string
         display_name: string | null
+        avatar_url: string | null
         expires_at: Date
       }>(
-        `SELECT u.id, u.email, u.display_name, s.expires_at
+        `SELECT u.id, u.email, u.display_name, u.avatar_url, s.expires_at
          FROM sessions s
          JOIN users u ON u.id = s.user_id
          WHERE s.id = $1`,
@@ -94,6 +96,7 @@ export function attachSession(pool: pg.Pool, config: Config) {
         id: row.id,
         email: row.email,
         display_name: row.display_name,
+        avatar_url: row.avatar_url,
         isStaff: isStaffEmail(row.email, config),
       }
     } catch {

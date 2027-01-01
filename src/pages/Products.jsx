@@ -1,13 +1,15 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import CatalogSearch from '../components/CatalogSearch'
 import PhotoStage from '../components/PhotoStage'
 import SectorCard from '../components/SectorCard'
 import CustomServiceList from '../components/quote/CustomServiceList'
 import QuoteWizard from '../components/quote/QuoteWizard'
-import { customServices } from '../data/customServices'
+import { customServices, getCustomService } from '../data/customServices'
 import { sectorPhotos, sectors } from '../data/suites'
 import { matchesQuery } from '../lib/catalogSearch'
 import { useApps } from '../hooks/useApps'
+import { useQuotes } from '../hooks/useQuotes'
 
 const TABS = [
   { id: 'custom', label: 'Custom software' },
@@ -19,13 +21,34 @@ const customStageImages = customServices.map((service) => ({
   alt: service.imageAlt,
 }))
 
+function quoteForService(quotes, serviceId) {
+  return quotes.find((row) => row.serviceId === serviceId || row.quote?.serviceId === serviceId)
+}
+
 export default function Products() {
   const { apps: suites } = useApps()
+  const { quotes, loading: quotesLoading, failed: quotesFailed } = useQuotes()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [tab, setTab] = useState('custom')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [quoteServiceId, setQuoteServiceId] = useState(null)
-  const closeQuote = useCallback(() => setQuoteServiceId(null), [])
+  const requestedQuote = searchParams.get('quote')
+
+  useEffect(() => {
+    if (requestedQuote && getCustomService(requestedQuote)) {
+      setTab('custom')
+      setQuoteServiceId(requestedQuote)
+    }
+  }, [requestedQuote])
+
+  const closeQuote = useCallback(() => {
+    setQuoteServiceId(null)
+    if (!searchParams.has('quote')) return
+    const next = new URLSearchParams(searchParams)
+    next.delete('quote')
+    setSearchParams(next, { replace: true })
+  }, [searchParams, setSearchParams])
 
   const groups = useMemo(() => {
     const matched = suites.filter((suite) => matchesQuery(suite, query))
@@ -44,6 +67,7 @@ export default function Products() {
   const stageIndex = groups.length ? Math.min(active, groups.length - 1) : 0
   const stageImages = tab === 'custom' ? customStageImages : shelfImages
   const stageActive = tab === 'custom' ? active : stageIndex
+  const savedQuote = quoteServiceId ? quoteForService(quotes, quoteServiceId) : null
 
   return (
     <>
@@ -128,8 +152,16 @@ export default function Products() {
         </div>
       </section>
 
-      {quoteServiceId ? (
-        <QuoteWizard serviceId={quoteServiceId} onClose={closeQuote} />
+      {quoteServiceId && !quotesLoading ? (
+        <QuoteWizard
+          key={quoteServiceId}
+          serviceId={quoteServiceId}
+          initialProgress={savedQuote?.progress ?? null}
+          initialQuote={savedQuote?.quote ?? null}
+          quoteStatus={savedQuote?.status ?? ''}
+          persist={!quotesFailed}
+          onClose={closeQuote}
+        />
       ) : null}
     </>
   )

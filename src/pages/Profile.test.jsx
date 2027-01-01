@@ -34,9 +34,9 @@ function jsonResponse(body, ok = true) {
   })
 }
 
-function renderProfile({ entitlements = [], quotes = () => [] } = {}) {
+function renderProfile({ entitlements = [], quotes = () => [], user = me } = {}) {
   vi.stubGlobal('fetch', (url) => {
-    if (String(url).includes('/api/auth/me')) return jsonResponse(me)
+    if (String(url).includes('/api/auth/me')) return jsonResponse(user)
     if (String(url).includes('/api/me/entitlements')) return jsonResponse({ entitlements })
     if (String(url).includes('/api/me/quotes')) {
       const rows = quotes()
@@ -69,6 +69,18 @@ describe('Profile', () => {
     expect(screen.getByRole('region', { name: 'Your software' })).toBeTruthy()
     expect(screen.queryByRole('tablist')).toBeNull()
     expect(screen.queryByText('Account details')).toBeNull()
+    expect(document.querySelector('.avatar-circle')?.textContent).toBe('P')
+  })
+
+  it('shows the Google profile picture from the signed-in account', async () => {
+    const avatarUrl = 'https://lh3.googleusercontent.com/a/photo=s96-c'
+    renderProfile({ user: { ...me, avatarUrl } })
+
+    expect(await screen.findByRole('heading', { name: 'Pat' })).toBeTruthy()
+    const photo = document.querySelector('.avatar-circle img')
+    expect(photo).toBeTruthy()
+    expect(photo.getAttribute('src')).toBe('https://lh3.googleusercontent.com/a/photo=s256-c')
+    expect(photo.getAttribute('referrerpolicy')).toBe('no-referrer')
   })
 
   it('lists quoted apps with their status beside purchased apps', async () => {
@@ -86,6 +98,64 @@ describe('Profile', () => {
 
     fireEvent.click(within(row).getByRole('button', { name: 'Download PDF for Website' }))
     await waitFor(() => expect(downloadQuotePdf).toHaveBeenCalledWith(quote))
+    expect(within(row).getByRole('link', { name: 'Continue' }).getAttribute('href')).toBe(
+      '/products?quote=website',
+    )
+  })
+
+  it('lists an unfinished quotation and lets the user continue it', async () => {
+    renderProfile({
+      quotes: () => [
+        {
+          id: 'q2',
+          serviceId: 'website',
+          status: 'in_progress',
+          quote: null,
+          progress: {
+            stepIndex: 0,
+            clientType: '',
+            answers: {},
+            addonIds: [],
+            addonOptions: {},
+          },
+        },
+      ],
+    })
+
+    const row = (await screen.findByText('Website')).closest('tr')
+    expect(within(row).getByText('In progress')).toBeTruthy()
+    expect(within(row).queryByRole('button', { name: /download pdf/i })).toBeNull()
+    expect(within(row).getByRole('link', { name: 'Continue' }).getAttribute('href')).toBe(
+      '/products?quote=website',
+    )
+    expect(screen.getByText('1 app')).toBeTruthy()
+    expect(screen.queryByText(/will appear here/i)).toBeNull()
+  })
+
+  it('keeps details answers on an unfinished quotation row', async () => {
+    renderProfile({
+      quotes: () => [
+        {
+          id: 'q3',
+          serviceId: 'web-app',
+          status: 'in_progress',
+          quote: null,
+          progress: {
+            stepIndex: 1,
+            clientType: 'organization',
+            answers: { companyName: 'Acme' },
+            addonIds: [],
+            addonOptions: {},
+          },
+        },
+      ],
+    })
+
+    const row = (await screen.findByText('Online app')).closest('tr')
+    expect(within(row).getByText('In progress')).toBeTruthy()
+    expect(within(row).getByRole('link', { name: 'Continue' }).getAttribute('href')).toBe(
+      '/products?quote=web-app',
+    )
   })
 
   it('lets the user retry when quotations fail to load', async () => {

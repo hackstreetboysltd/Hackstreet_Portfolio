@@ -29,6 +29,7 @@ const JwtPayload = z.object({
   email: z.string().email().max(255),
   email_verified: z.union([z.literal(true), z.literal('true')]),
   name: z.string().max(200).optional(),
+  picture: z.unknown().optional(),
 })
 
 const JwksBody = z.object({
@@ -45,6 +46,25 @@ export type GoogleClaims = {
   sub: string
   email: string
   displayName: string | null
+  pictureUrl: string | null
+}
+
+/** Keep only HTTPS Google-hosted profile photos. */
+export function normalizeGooglePicture(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > 2048) return null
+  try {
+    const url = new URL(trimmed)
+    if (url.protocol !== 'https:') return null
+    const host = url.hostname.toLowerCase()
+    if (host !== 'googleusercontent.com' && !host.endsWith('.googleusercontent.com')) {
+      return null
+    }
+    return url.toString()
+  } catch {
+    return null
+  }
 }
 
 function b64urlJson(part: string): unknown {
@@ -137,6 +157,7 @@ export async function verifyGoogleIdToken(
     sub: payload.sub,
     email: payload.email.toLowerCase(),
     displayName,
+    pictureUrl: normalizeGooglePicture(payload.picture),
   }
 }
 

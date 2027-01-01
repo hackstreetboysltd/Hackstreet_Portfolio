@@ -12,6 +12,7 @@ import {
 } from '../../data/customServices'
 import { buildQuote, quoteInput } from '../../lib/quoteCalculator'
 import { companyEmail, sendQuoteEmail } from '../../lib/email'
+import { saveQuoteProgress } from '../../lib/quoteProgress'
 import { getLenis } from '../../lib/motion'
 import { useSession } from '../../context/SessionContext'
 import QuoteSummary from './QuoteSummary'
@@ -31,7 +32,45 @@ function findTrigger(service) {
   )
 }
 
-export default function QuoteWizard({ serviceId, onClose }) {
+function progressFromQuote(quote) {
+  return {
+    stepIndex: 2,
+    clientType: quote.clientType,
+    answers: quote.answers || {},
+    addonIds: quote.selectedAddonIds || [],
+    addonOptions: quote.addonOptions || {},
+  }
+}
+
+function wizardStart(progress, quote) {
+  const source = progress || (quote ? progressFromQuote(quote) : null)
+  if (!source) {
+    return { stepIndex: 0, clientType: '', answers: {}, addonIds: [], addonOptions: {} }
+  }
+  const clientType =
+    source.clientType === 'individual' || source.clientType === 'organization' ? source.clientType : ''
+  let stepIndex = Number.isInteger(source.stepIndex) ? source.stepIndex : 0
+  if (stepIndex < 0 || stepIndex > 2) stepIndex = 0
+  if (stepIndex > 0 && !clientType) stepIndex = 0
+  if (stepIndex === 2 && !quote) stepIndex = 1
+  return {
+    stepIndex,
+    clientType,
+    answers: source.answers && typeof source.answers === 'object' ? { ...source.answers } : {},
+    addonIds: Array.isArray(source.addonIds) ? [...source.addonIds] : [],
+    addonOptions:
+      source.addonOptions && typeof source.addonOptions === 'object' ? { ...source.addonOptions } : {},
+  }
+}
+
+export default function QuoteWizard({
+  serviceId,
+  onClose,
+  initialProgress = null,
+  initialQuote = null,
+  quoteStatus = '',
+  persist = true,
+}) {
   const titleId = useId()
   const eyebrowId = `${titleId}-eyebrow`
   const dialogRef = useRef(null)
@@ -39,18 +78,41 @@ export default function QuoteWizard({ serviceId, onClose }) {
   const pressedInside = useRef(false)
   const { user } = useSession()
   const service = getCustomService(serviceId)
+  const start = wizardStart(initialProgress, initialQuote)
 
-  const [stepIndex, setStepIndex] = useState(0)
-  const [clientType, setClientType] = useState('')
-  const [answers, setAnswers] = useState({})
-  const [addonIds, setAddonIds] = useState([])
-  const [addonOptions, setAddonOptions] = useState({})
+  const [stepIndex, setStepIndex] = useState(start.stepIndex)
+  const [clientType, setClientType] = useState(start.clientType)
+  const [answers, setAnswers] = useState(start.answers)
+  const [addonIds, setAddonIds] = useState(start.addonIds)
+  const [addonOptions, setAddonOptions] = useState(start.addonOptions)
   const [busyPdf, setBusyPdf] = useState(false)
   // Issued quotes and their email status, keyed by the choices behind them.
-  const issuedRef = useRef(new Map())
-  const [issuedKey, setIssuedKey] = useState('')
-  const [emailStatus, setEmailStatus] = useState({})
+  const issuedRef = useRef(null)
+  if (issuedRef.current === null) {
+    issuedRef.current = new Map()
+    if (initialQuote) {
+      issuedRef.current.set(JSON.stringify(quoteInput(initialQuote)), initialQuote)
+    }
+  }
+  const restoredKey = initialQuote ? JSON.stringify(quoteInput(initialQuote)) : ''
+  const [issuedKey, setIssuedKey] = useState(start.stepIndex === 2 ? restoredKey : '')
+  const [emailStatus, setEmailStatus] = useState(() =>
+    restoredKey && (quoteStatus === 'quotation_sent' || initialQuote)
+      ? { [restoredKey]: { state: 'sent' } }
+      : {},
+  )
   const [error, setError] = useState('')
+  const persistRef = useRef(persist)
+  const progressRef = useRef({
+    stepIndex: start.stepIndex,
+    clientType: start.clientType,
+    answers: start.answers,
+    addonIds: start.addonIds,
+    addonOptions: start.addonOptions,
+  })
+  const openedRef = useRef(false)
+  persistRef.current = persist
+  progressRef.current = { stepIndex, clientType, answers, addonIds, addonOptions }
 
   useEffect(() => {
     const trigger = findTrigger(getCustomService(serviceId))
@@ -99,6 +161,28 @@ export default function QuoteWizard({ serviceId, onClose }) {
       dialogRef.current.focus({ preventScroll: true })
     }
   }, [stepIndex])
+
+  useEffect(() => {
+    if (!persist || !serviceId) return undefined
+    const snapshot = { stepIndex, clientType, answers, addonIds, addonOptions }
+    progressRef.current = snapshot
+    if (!openedRef.current) {
+      openedRef.current = true
+      void saveQuoteProgress(serviceId, snapshot)
+      return undefined
+    }
+    const timer = window.setTimeout(() => {
+      void saveQuoteProgress(serviceId, snapshot)
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [persist, serviceId, stepIndex, clientType, answers, addonIds, addonOptions])
+
+  useEffect(() => {
+    return () => {
+      if (!persistRef.current || !serviceId || !progressRef.current) return
+      void saveQuoteProgress(serviceId, progressRef.current)
+    }
+  }, [serviceId])
 
   if (!service) return null
 

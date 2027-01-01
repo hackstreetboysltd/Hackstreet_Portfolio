@@ -56,7 +56,7 @@ const frames = [
   },
   {
     title: 'Keep your costs down.',
-    copy: 'Software built to make your business more affordable to run.',
+    copy: "Softwares that won't cost you both an arm and a leg.",
     image: { src: '/images/home-channel.jpg', alt: 'A wet Nairobi road at night' },
   },
 ]

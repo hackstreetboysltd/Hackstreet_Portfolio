@@ -137,6 +137,10 @@ describe('emailRouter', () => {
       reference: quote.reference,
       totalMin: 15000,
     })
+    expect(JSON.parse(String(params?.[3]))).toMatchObject({
+      stepIndex: 2,
+      clientType: 'individual',
+    })
   })
 
   it('still sends the quote when saving it fails', async () => {

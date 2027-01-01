@@ -26,11 +26,13 @@ function publicUser(user: {
   id: string
   email: string
   display_name: string | null
+  avatar_url?: string | null
 }, config: Config) {
   return {
     id: user.id,
     email: user.email,
     displayName: user.display_name,
+    avatarUrl: user.avatar_url ?? null,
     isStaff: isStaffEmail(user.email, config),
   }
 }
@@ -105,40 +107,58 @@ export function authRouter(pool: pg.Pool, config: Config): Router {
       const bySub = subRows.rows[0]
       const byEmail = emailRows.rows[0]
       const plan = planGoogleAccount(bySub, byEmail, claims.sub)
-      let profile: { id: string; email: string; display_name: string | null }
+      let profile: {
+        id: string
+        email: string
+        display_name: string | null
+        avatar_url: string | null
+      }
       if (plan === 'conflict') {
         fail('google_conflict')
         return
       }
       if (plan === 'use-sub' && bySub) {
         profile = bySub
-        if (claims.displayName) {
-          await pool.query('UPDATE users SET display_name = $1 WHERE id = $2', [
-            claims.displayName,
-            bySub.id,
-          ])
-          profile = { ...bySub, display_name: claims.displayName }
+        if (claims.displayName || claims.pictureUrl) {
+          await pool.query(
+            `UPDATE users
+             SET display_name = COALESCE($1, display_name),
+                 avatar_url = COALESCE($2, avatar_url)
+             WHERE id = $3`,
+            [claims.displayName, claims.pictureUrl, bySub.id],
+          )
+          profile = {
+            ...bySub,
+            display_name: claims.displayName ?? bySub.display_name,
+            avatar_url: claims.pictureUrl ?? bySub.avatar_url ?? null,
+          }
         }
       } else if (plan === 'link-email' && byEmail) {
         await pool.query(
-          'UPDATE users SET google_sub = $1, display_name = COALESCE($2, display_name) WHERE id = $3',
-          [claims.sub, claims.displayName, byEmail.id],
+          `UPDATE users
+           SET google_sub = $1,
+               display_name = COALESCE($2, display_name),
+               avatar_url = COALESCE($3, avatar_url)
+           WHERE id = $4`,
+          [claims.sub, claims.displayName, claims.pictureUrl, byEmail.id],
         )
         profile = {
           ...byEmail,
           google_sub: claims.sub,
           display_name: claims.displayName ?? byEmail.display_name,
+          avatar_url: claims.pictureUrl ?? byEmail.avatar_url ?? null,
         }
       } else {
         const userId = randomUUID()
         await pool.query(
-          'INSERT INTO users (id, email, google_sub, display_name) VALUES ($1, $2, $3, $4)',
-          [userId, claims.email, claims.sub, claims.displayName],
+          'INSERT INTO users (id, email, google_sub, display_name, avatar_url) VALUES ($1, $2, $3, $4, $5)',
+          [userId, claims.email, claims.sub, claims.displayName, claims.pictureUrl],
         )
         profile = {
           id: userId,
           email: claims.email,
           display_name: claims.displayName,
+          avatar_url: claims.pictureUrl,
         }
       }
       const previousSid = req.cookies?.[SESSION_COOKIE]
@@ -166,6 +186,7 @@ export function authRouter(pool: pg.Pool, config: Config): Router {
       id: req.user.id,
       email: req.user.email,
       displayName: req.user.display_name,
+      avatarUrl: req.user.avatar_url,
       isStaff: req.user.isStaff,
     })
   })

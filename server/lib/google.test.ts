@@ -1,6 +1,6 @@
 import { createSign, generateKeyPairSync, type KeyObject } from 'node:crypto'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { verifyGoogleIdToken } from './google.js'
+import { normalizeGooglePicture, verifyGoogleIdToken } from './google.js'
 
 const audience = 'test-client-id'
 const kid = 'unit-test-kid'
@@ -73,6 +73,27 @@ describe('verifyGoogleIdToken', () => {
 
     expect(claims.email).toBe('user@example.com')
     expect(claims.sub).toBe('google-sub-123')
+    expect(claims.pictureUrl).toBeNull()
+  })
+
+  it('keeps a Google-hosted profile picture from the ID token', async () => {
+    stubJwks()
+    const picture = 'https://lh3.googleusercontent.com/a/photo=s96-c'
+    const token = signToken({
+      ...basePayload(Math.floor(Date.now() / 1000) + 600),
+      picture,
+    })
+
+    const claims = await verifyGoogleIdToken(token, audience)
+    expect(claims.pictureUrl).toBe(picture)
+  })
+
+  it('drops profile pictures that are not Google-hosted HTTPS URLs', () => {
+    expect(normalizeGooglePicture('http://lh3.googleusercontent.com/a/photo')).toBeNull()
+    expect(normalizeGooglePicture('https://evil.example/photo.png')).toBeNull()
+    expect(normalizeGooglePicture('https://lh3.googleusercontent.com.evil.example/a')).toBeNull()
+    expect(normalizeGooglePicture(12)).toBeNull()
+    expect(normalizeGooglePicture(`https://lh3.googleusercontent.com/${'a'.repeat(2100)}`)).toBeNull()
   })
 
   it('rejects expired exp without trustFreshExchange', async () => {

@@ -19,10 +19,12 @@ const respond = (status, body) =>
 
 let emailCalls
 let emailFails
+let progressCalls
 
 beforeEach(() => {
   emailCalls = []
   emailFails = false
+  progressCalls = []
   vi.stubGlobal(
     'fetch',
     vi.fn((url, options) => {
@@ -34,6 +36,10 @@ beforeEach(() => {
         return emailFails
           ? respond(502, { detail: 'We could not send the email.' })
           : respond(200, { ok: true })
+      }
+      if (String(url).startsWith('/api/me/quotes/') && options?.method === 'PUT') {
+        progressCalls.push({ url, body: JSON.parse(options.body) })
+        return respond(200, { ok: true })
       }
       return respond(404, {})
     }),
@@ -49,10 +55,10 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-function renderWizard(onClose = () => {}, serviceId = 'website') {
+function renderWizard(onClose = () => {}, serviceId = 'website', props = {}) {
   return render(
     <SessionProvider>
-      <QuoteWizard serviceId={serviceId} onClose={onClose} />
+      <QuoteWizard serviceId={serviceId} onClose={onClose} {...props} />
     </SessionProvider>,
   )
 }
@@ -315,6 +321,53 @@ describe('QuoteWizard', () => {
     chooseIndividual()
     fireEvent.click(screen.getByRole('button', { name: 'Go back to Client' }))
     expect(screen.getByText('Who is this for?')).toBeTruthy()
+  })
+
+  it('saves progress as soon as a quotation is opened and again on close', async () => {
+    const { unmount } = renderWizard()
+    await waitFor(() => expect(progressCalls.length).toBeGreaterThan(0))
+    expect(progressCalls[0]).toEqual({
+      url: '/api/me/quotes/website',
+      body: {
+        stepIndex: 0,
+        clientType: '',
+        answers: {},
+        addonIds: [],
+        addonOptions: {},
+      },
+    })
+
+    chooseIndividual()
+    await waitFor(() =>
+      expect(progressCalls.at(-1).body).toMatchObject({ stepIndex: 1, clientType: 'individual' }),
+    )
+
+    unmount()
+    await waitFor(() =>
+      expect(progressCalls.at(-1).body).toMatchObject({ stepIndex: 1, clientType: 'individual' }),
+    )
+  })
+
+  it('restores an unfinished quotation at the step the user left', async () => {
+    renderWizard(() => {}, 'website', {
+      initialProgress: {
+        stepIndex: 1,
+        clientType: 'individual',
+        answers: { timeline: 'Flexible' },
+        addonIds: [],
+        addonOptions: {},
+      },
+    })
+
+    expect(screen.getByRole('list', { name: 'Step 2 of 3: Details' })).toBeTruthy()
+    expect(screen.getByLabelText(/^timeline$/i).value).toBe('Flexible')
+    await waitFor(() =>
+      expect(progressCalls[0].body).toMatchObject({
+        stepIndex: 1,
+        clientType: 'individual',
+        answers: { timeline: 'Flexible' },
+      }),
+    )
   })
 
   it('keeps Tab focus inside the modal', () => {

@@ -1,28 +1,86 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSession } from '../context/SessionContext'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { useQuotes } from '../hooks/useQuotes'
+import { getCustomService } from '../data/customServices'
 import { formatKsh } from '../lib/api'
 import './profile/profile.css'
 
-const QUOTE_STATUS = { quotation_sent: 'Quotation sent' }
+const QUOTE_STATUS = { quotation_sent: 'Quotation sent', in_progress: 'In progress' }
 
 function displayInitial(user) {
   const label = user?.displayName || user?.email || 'U'
   return label.charAt(0).toUpperCase()
 }
 
+function googleAvatarUrl(url) {
+  if (!url) return null
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'https:') return null
+    const host = parsed.hostname.toLowerCase()
+    if (host !== 'googleusercontent.com' && !host.endsWith('.googleusercontent.com')) return null
+    return url.replace(/=s\d+(-c)?$/, '=s256-c')
+  } catch {
+    return null
+  }
+}
+
+function ProfileAvatar({ user }) {
+  const src = googleAvatarUrl(user?.avatarUrl)
+  const [broken, setBroken] = useState(false)
+
+  useEffect(() => {
+    setBroken(false)
+  }, [src])
+
+  return (
+    <div className="avatar-container">
+      <div className="pulse-ring" aria-hidden="true" />
+      <div className="pulse-ring" aria-hidden="true" />
+      <div className="avatar-circle" aria-hidden="true">
+        {src && !broken ? (
+          <img
+            src={src}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setBroken(true)}
+          />
+        ) : (
+          displayInitial(user)
+        )}
+      </div>
+    </div>
+  )
+}
+
 function formatDate(iso) {
   return new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function QuoteRow({ quote, status }) {
+function quoteServiceId(row) {
+  return row.serviceId || row.quote?.serviceId || ''
+}
+
+function quoteTitle(row) {
+  return row.quote?.serviceTitle || getCustomService(quoteServiceId(row))?.title || 'Custom software'
+}
+
+function QuoteRow({ row }) {
+  const quote = row.quote
+  const status = row.status
+  const title = quoteTitle(row)
+  const serviceId = quoteServiceId(row)
+  const issued = Boolean(quote)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const meta = [quote.answers?.companyName, quote.reference, formatDate(quote.issuedAt)]
+  const meta = issued
+    ? [quote.answers?.companyName, quote.reference, quote.issuedAt ? formatDate(quote.issuedAt) : '']
+    : []
 
   async function download() {
+    if (!quote) return
     setError('')
     setBusy(true)
     try {
@@ -38,23 +96,37 @@ function QuoteRow({ quote, status }) {
   return (
     <tr>
       <td className="app-table__app">
-        <span className="app-table__name">{quote.serviceTitle}</span>
-        <span className="app-table__meta">{formatKsh(quote.totalMin)} – {formatKsh(quote.totalMax)}</span>
-        <span className="app-table__meta">{meta.filter(Boolean).join(' · ')}</span>
+        <span className="app-table__name">{title}</span>
+        {issued ? (
+          <>
+            <span className="app-table__meta">{formatKsh(quote.totalMin)} – {formatKsh(quote.totalMax)}</span>
+            <span className="app-table__meta">{meta.filter(Boolean).join(' · ')}</span>
+          </>
+        ) : null}
       </td>
       <td className="app-table__status">
-        <span className="app-status app-status--quoted">{QUOTE_STATUS[status] || status}</span>
+        <span className={`app-status ${issued ? 'app-status--quoted' : 'app-status--progress'}`}>
+          {QUOTE_STATUS[status] || status}
+        </span>
       </td>
       <td className="app-table__actions">
-        <button
-          type="button"
-          className="text-link"
-          disabled={busy}
-          aria-label={busy ? undefined : `Download PDF for ${quote.serviceTitle}`}
-          onClick={() => void download()}
-        >
-          {busy ? 'Preparing PDF…' : 'Download PDF'}
-        </button>
+        {issued ? (
+          <>
+            <button
+              type="button"
+              className="text-link"
+              disabled={busy}
+              aria-label={busy ? undefined : `Download PDF for ${title}`}
+              onClick={() => void download()}
+            >
+              {busy ? 'Preparing PDF…' : 'Download PDF'}
+            </button>
+            {' · '}
+          </>
+        ) : null}
+        <Link className="text-link" to={`/products?quote=${encodeURIComponent(serviceId)}`}>
+          Continue
+        </Link>
         {error ? (
           <span className="app-table__error" role="alert">
             {error}
@@ -86,13 +158,7 @@ export default function Profile() {
       <div className="profile-container">
         <div className="profile-layout">
           <aside className="profile-sidebar">
-            <div className="avatar-container">
-              <div className="pulse-ring" aria-hidden="true" />
-              <div className="pulse-ring" aria-hidden="true" />
-              <div className="avatar-circle" aria-hidden="true">
-                {displayInitial(user)}
-              </div>
-            </div>
+            <ProfileAvatar user={user} />
             <h1 className="profile-display-name">{displayName}</h1>
             <p className="profile-display-email">{user?.email}</p>
             <div className="profile-security-actions">
@@ -158,7 +224,7 @@ export default function Profile() {
                           </tr>
                         ))}
                         {quotes.map((row) => (
-                          <QuoteRow key={row.id} quote={row.quote} status={row.status} />
+                          <QuoteRow key={row.id} row={row} />
                         ))}
                       </tbody>
                     </table>
